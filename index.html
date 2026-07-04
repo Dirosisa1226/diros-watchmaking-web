@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#070f1d;color:#eef2f8;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+  ::selection{background:rgba(155,182,214,.35);color:#fff}
+  ::-webkit-scrollbar{width:11px}
+  ::-webkit-scrollbar-track{background:#070f1d}
+  ::-webkit-scrollbar-thumb{background:#1b2f4d;border-radius:6px;border:3px solid #070f1d}
+  ::-webkit-scrollbar-thumb:hover{background:#2a4a78}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-26px) rotate(1.5deg)}}
+  @keyframes glowpulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+  @keyframes revealup{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes revealfade{from{opacity:0}to{opacity:1}}
+  @keyframes dotpulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+  @keyframes spinslow{to{transform:rotate(360deg)}}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+</style>
+</helmet>
+
+<div data-screen-label="Landing" style="position:relative;min-height:100vh;background:#070f1d">
+
+  <!-- ATMOSPHERE GRAIN -->
+  <div style="position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>&quot;)"></div>
+
+  <!-- ANNOUNCE STRIP -->
+  <div style="position:relative;z-index:40;background:rgba(11,22,40,.6);border-bottom:1px solid rgba(155,182,214,.08);overflow:hidden">
+    <div style="display:flex;gap:60px;white-space:nowrap;padding:9px 0;font:500 11px/1 'Geist Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:#7d93b3;width:max-content;animation:marquee 32s linear infinite">
+      <span>Envío asegurado mundial</span><span>·</span><span>Garantía de la Casa · 5 años</span><span>·</span><span>Ensamblado y pulido a mano</span><span>·</span><span>Atención privada de relojería</span><span>·</span><span>Envío asegurado mundial</span><span>·</span><span>Garantía de la Casa · 5 años</span><span>·</span><span>Ensamblado y pulido a mano</span><span>·</span><span>Atención privada de relojería</span><span>·</span>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav style="position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px 6vw;background:rgba(8,16,30,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(155,182,214,.1)">
+    <div style="display:flex;align-items:baseline;gap:11px">
+      <span style="font:600 25px/1 'EB Garamond',serif;letter-spacing:.01em;color:#f4efe4">Diro's</span>
+      <span style="font:600 25px/1 'EB Garamond',serif;letter-spacing:.01em;color:#f4efe4">Watchmaking</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:34px">
+      <button onClick="{{ goHome }}" style="background:none;border:none;cursor:pointer;padding:0;font:500 13px/1 Inter,sans-serif;letter-spacing:.02em;color:#cdd8e8;transition:color .25s" style-hover="color:#fff">Inicio</button>
+      <button onClick="{{ goCatalog }}" style="background:none;border:none;cursor:pointer;padding:0;font:500 13px/1 Inter,sans-serif;letter-spacing:.02em;color:#cdd8e8;transition:color .25s" style-hover="color:#fff">Catálogo</button>
+      <button onClick="{{ goCasa }}" style="background:none;border:none;cursor:pointer;padding:0;font:500 13px/1 Inter,sans-serif;letter-spacing:.02em;color:#cdd8e8;transition:color .25s" style-hover="color:#fff">La Casa</button>
+      <button onClick="{{ goServicio }}" style="background:none;border:none;cursor:pointer;padding:0;font:500 13px/1 Inter,sans-serif;letter-spacing:.02em;color:#cdd8e8;transition:color .25s" style-hover="color:#fff">Servicio</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ openModal }}" title="Subir artículo al inventario" style="display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:1px solid rgba(155,182,214,.3);border-radius:11px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;cursor:pointer;font:600 12px/1 Inter,sans-serif;letter-spacing:.03em;box-shadow:0 8px 22px rgba(0,0,0,.32);transition:transform .2s,box-shadow .25s" style-hover="transform:translateY(-2px);box-shadow:0 14px 32px rgba(95,132,176,.5)" style-active="transform:translateY(1px) scale(.98)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"></line><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"></line></svg>
+          Subir artículo
+        </button>
+      </sc-if>
+      <button onClick="{{ goSearch }}" title="Buscar" style="display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(155,182,214,.16);border-radius:11px;background:rgba(255,255,255,.02);color:#cdd8e8;cursor:pointer;transition:all .25s" style-hover="background:rgba(155,182,214,.14);color:#fff;border-color:rgba(155,182,214,.4)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"></circle><line x1="15.5" y1="15.5" x2="21" y2="21" stroke-linecap="round"></line></svg>
+      </button>
+      <sc-if value="{{ notAdmin }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ openLogin }}" title="Acceso administrador" style="display:flex;align-items:center;gap:8px;height:42px;padding:0 15px;border:1px solid rgba(155,182,214,.22);border-radius:11px;background:rgba(255,255,255,.02);color:#cdd8e8;cursor:pointer;font:600 12px/1 Inter,sans-serif;letter-spacing:.02em;transition:all .25s" style-hover="background:rgba(155,182,214,.14);color:#fff;border-color:rgba(155,182,214,.45)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0" stroke-linecap="round"></path></svg>
+          Ingresar
+        </button>
+      </sc-if>
+      <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:9px;height:42px;padding:0 6px 0 14px;border:1px solid rgba(120,190,150,.4);border-radius:11px;background:rgba(90,170,120,.14)">
+          <span style="width:7px;height:7px;border-radius:50%;background:#5ac07e;box-shadow:0 0 8px #5ac07e"></span>
+          <span style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#bfe6cd">Admin</span>
+          <button onClick="{{ logout }}" title="Cerrar sesión" style="display:grid;place-items:center;width:30px;height:30px;border:none;border-radius:8px;background:rgba(255,255,255,.04);color:#bfe6cd;cursor:pointer;transition:all .2s" style-hover="background:rgba(224,134,122,.2);color:#e8a89e">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 17l5-5-5-5M21 12H9M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+        </div>
+      </sc-if>
+      <button title="Carrito" onClick="{{ openCart }}" style="position:relative;display:flex;align-items:center;gap:9px;padding:0 16px 0 14px;height:42px;border:1px solid rgba(155,182,214,.3);border-radius:11px;background:rgba(155,182,214,.1);color:#f4efe4;cursor:pointer;transition:all .25s" style-hover="background:rgba(155,182,214,.22);border-color:rgba(155,182,214,.55)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 8h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8Z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8" stroke-linecap="round"></path></svg>
+        <span style="font:600 12px/1 'Geist Mono',monospace">{{ cartCountLabel }}</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- FLOATING WHATSAPP -->
+  <a href="https://wa.me/573204220108?text=Hola%20Diro's%20Watchmaking%2C%20me%20interesa%20una%20pieza." target="_blank" rel="noopener" title="Escríbenos por WhatsApp" style="position:fixed;right:24px;bottom:24px;z-index:60;display:flex;align-items:center;gap:10px;height:56px;padding:0 20px 0 16px;border-radius:30px;background:#25D366;color:#0a2a12;text-decoration:none;font:600 14px/1 Inter,sans-serif;letter-spacing:.01em;box-shadow:0 12px 30px rgba(37,211,102,.4),0 2px 8px rgba(0,0,0,.3);transition:transform .2s,box-shadow .25s" style-hover="transform:translateY(-3px);box-shadow:0 18px 40px rgba(37,211,102,.55),0 2px 8px rgba(0,0,0,.3)" style-active="transform:translateY(0) scale(.97)">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.25 8.25 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 0 1 2.41 5.83c0 4.55-3.7 8.24-8.25 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42-.14 0-.31-.02-.47-.02-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29Z"></path></svg>
+    WhatsApp
+  </a>
+
+  <div style="{{ landingWrap }}">
+  <!-- HERO -->
+  <header ref="{{ heroRef }}" style="position:relative;z-index:10;min-height:88vh;padding:0 6vw;display:flex;align-items:center;overflow:hidden;background:radial-gradient(1300px 900px at 78% 34%,#173559 0%,rgba(23,53,89,0) 58%),radial-gradient(1000px 800px at 8% 92%,#10254a 0%,rgba(16,37,74,0) 55%),linear-gradient(165deg,#070f1d 0%,#0b1a31 52%,#091628 100%)">
+
+    <!-- vertical edge label -->
+    <div style="position:absolute;left:18px;bottom:9vh;writing-mode:vertical-rl;transform:rotate(180deg);font:500 10px/1 'Geist Mono',monospace;letter-spacing:.4em;text-transform:uppercase;color:#4d627f">DIRO'S · WATCHMAKING</div>
+
+    <!-- TEXT COLUMN -->
+    <div style="position:relative;z-index:20;max-width:560px;flex:0 0 auto">
+      <div data-reveal style="display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border:1px solid rgba(155,182,214,.22);border-radius:100px;background:rgba(155,182,214,.06);margin-bottom:30px">
+        <span style="width:6px;height:6px;border-radius:50%;background:#9bb6d6;box-shadow:0 0 10px #9bb6d6"></span>
+        <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#aebfd6">Nueva colección · Otoño 2026</span>
+      </div>
+      <h1 data-reveal style="margin:0;font:500 76px/0.98 'EB Garamond',serif;letter-spacing:-.01em;color:#f6f2e8">El tiempo,<br><span style="font-style:italic;color:#bcd0ea">esculpido</span> a mano.</h1>
+      <p data-reveal style="margin:28px 0 0;max-width:430px;font:400 17px/1.65 Inter,sans-serif;color:#a9b8cf">Relojes mecánicos de alta gama, listos para enviar a todo el mundo. Explora el catálogo, elige tu pieza y compra en línea con envío asegurado y garantía.</p>
+      <div data-reveal style="display:flex;gap:14px;margin-top:38px">
+        <button onClick="{{ goCatalog }}" style="display:inline-flex;align-items:center;gap:11px;padding:17px 30px;border:none;border-radius:14px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;font:600 13px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .3s ease" style-hover="transform:translateY(-2px);box-shadow:0 18px 44px rgba(95,132,176,.5),0 0 0 1px rgba(155,182,214,.45),inset 0 1px 0 rgba(255,255,255,.7)" style-active="transform:translateY(1px) scale(.99)">
+          Explorar colección
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="19" y2="12" stroke-linecap="round"></line><polyline points="13 6 19 12 13 18" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        </button>
+        <button onClick="{{ goCasa }}" style="display:inline-flex;align-items:center;gap:11px;padding:17px 28px;border:1px solid rgba(155,182,214,.32);border-radius:14px;background:rgba(255,255,255,.03);color:#dde6f2;font:600 13px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px);transition:all .25s" style-hover="background:rgba(155,182,214,.14);border-color:rgba(155,182,214,.6);transform:translateY(-2px)" style-active="transform:translateY(1px) scale(.99)">La manufactura</button>
+      </div>
+      <div data-reveal style="display:flex;gap:30px;margin-top:54px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="display:grid;place-items:center;width:40px;height:40px;border-radius:11px;border:1px solid rgba(155,182,214,.2);background:rgba(155,182,214,.06);color:#bcd0ea">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" stroke-linejoin="round"></path><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+          <div><div style="font:500 14px/1.1 'EB Garamond',serif;color:#f6f2e8">Pago 100% seguro</div><div style="font:500 9px/1.3 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3;margin-top:4px">Tarjeta · PSE · PayPal</div></div>
+        </div>
+        <div style="width:1px;background:rgba(155,182,214,.16)"></div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="display:grid;place-items:center;width:40px;height:40px;border-radius:11px;border:1px solid rgba(155,182,214,.2);background:rgba(155,182,214,.06);color:#bcd0ea">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13l18-7-7 18-2.5-7.5L3 13Z" stroke-linejoin="round"></path></svg>
+          </span>
+          <div><div style="font:500 14px/1.1 'EB Garamond',serif;color:#f6f2e8">Envío asegurado</div><div style="font:500 9px/1.3 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3;margin-top:4px">A todo el mundo</div></div>
+        </div>
+        <div style="width:1px;background:rgba(155,182,214,.16)"></div>
+        <a href="https://wa.me/573204220108" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none">
+          <span style="display:grid;place-items:center;width:40px;height:40px;border-radius:11px;border:1px solid rgba(120,190,150,.35);background:rgba(90,170,120,.14);color:#8fdcab">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.5 14.15c-.23.65-1.35 1.24-1.85 1.28-.5.05-.97.24-3.27-.68-2.76-1.1-4.5-3.94-4.63-4.12-.14-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.28.25-.27.55-.34.73-.34.18 0 .37 0 .53.01.17.01.4-.06.62.48.23.55.79 1.9.86 2.04.07.14.11.3.02.48-.09.18-.14.29-.27.45-.14.16-.29.35-.41.47-.14.14-.28.29-.12.56.16.27.72 1.18 1.55 1.91 1.06.95 1.96 1.24 2.24 1.38.27.14.43.12.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.22.61-.13.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.65-.16 1.3Z"></path></svg>
+          </span>
+          <div><div style="font:500 14px/1.1 'EB Garamond',serif;color:#f6f2e8">Asesor por WhatsApp</div><div style="font:500 9px/1.3 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3;margin-top:4px">Te guiamos en tu compra</div></div>
+        </a>
+      </div>
+    </div>
+
+    <!-- HERO IMAGE (full-bleed, no side seam) -->
+    <div style="position:absolute;inset:0;z-index:1;background:url('uploads/pasted-1782939780409-0.png') 74% center/cover no-repeat"></div>
+    <!-- blend scrim: fades the image into the hero navy behind the text -->
+    <div style="position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#070f1d 0%,#070f1d 26%,rgba(7,15,29,.62) 44%,rgba(7,15,29,0) 62%,rgba(7,15,29,0) 100%)"></div>
+    <!-- soft vignette at edges so the photo never shows a hard seam -->
+    <div style="position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(7,15,29,.5) 0%,rgba(7,15,29,0) 22%,rgba(7,15,29,0) 78%,rgba(7,15,29,.55) 100%)"></div>
+
+    <!-- scroll cue -->
+    <div style="position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:20">
+      <span style="font:500 9px/1 'Geist Mono',monospace;letter-spacing:.3em;text-transform:uppercase;color:#5e759a">Desliza</span>
+      <span style="width:1px;height:40px;background:linear-gradient(180deg,#5e759a,transparent)"></span>
+    </div>
+  </header>
+
+  <!-- CATEGORIES -->
+  <section id="categorias" style="position:relative;z-index:10;padding:120px 6vw 40px;background:#070f1d">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:54px;flex-wrap:wrap;gap:24px">
+      <div>
+        <div style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.26em;text-transform:uppercase;color:#7d93b3;margin-bottom:18px">01 — Por temperamento</div>
+        <h2 style="margin:0;font:500 50px/1.02 'EB Garamond',serif;color:#f4efe4;max-width:560px">Cada familia, un<br><span style="font-style:italic;color:#bcd0ea">carácter</span> distinto.</h2>
+      </div>
+      <a href="#" onClick="{{ navCatalog }}" style="display:inline-flex;align-items:center;gap:10px;font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#aebfd6;text-decoration:none;padding-bottom:6px;border-bottom:1px solid rgba(155,182,214,.3);transition:all .25s" style-hover="color:#fff;border-color:#fff">Ver todo el catálogo
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="19" y2="12" stroke-linecap="round"></line><polyline points="13 6 19 12 13 18" stroke-linecap="round" stroke-linejoin="round"></polyline></svg></a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
+      <!-- card -->
+      <div onMouseMove="{{ onTilt }}" onMouseLeave="{{ onTiltLeave }}" style="position:relative;border-radius:22px;padding:28px;min-height:330px;background:linear-gradient(165deg,rgba(23,47,82,.55),rgba(10,21,40,.7));border:1px solid rgba(155,182,214,.14);overflow:hidden;cursor:pointer;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .3s ease,border-color .3s ease;box-shadow:0 20px 50px rgba(0,0,0,.35)" style-hover="box-shadow:0 36px 80px rgba(0,0,0,.55);border-color:rgba(155,182,214,.4)" onClick="{{ goCatalogCat }}" data-cat="Automáticos">
+        <div data-sheen style="position:absolute;inset:0;opacity:0;transition:opacity .3s ease;pointer-events:none"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.2em;color:#7d93b3">14 piezas</span>
+          <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(155,182,214,.25);color:#aebfd6">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="18" x2="18" y2="6" stroke-linecap="round"></line><polyline points="9 6 18 6 18 15" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+          </span>
+        </div>
+        <div style="height:150px;margin:18px 0;border-radius:50%;width:150px;margin-left:auto;margin-right:auto;background:repeating-linear-gradient(45deg,rgba(155,182,214,.08) 0 8px,transparent 8px 16px);border:1px solid rgba(155,182,214,.18);display:grid;place-items:center;font:500 9px/1.5 'Geist Mono',monospace;letter-spacing:.14em;color:#5e759a;text-align:center">render<br>reloj</div>
+        <h3 style="margin:0;font:500 27px/1 'EB Garamond',serif;color:#f4efe4">Automáticos</h3>
+        <p style="margin:10px 0 0;font:400 13px/1.5 Inter,sans-serif;color:#8fa1bd">El latido perpetuo. Cuerda por el movimiento de la muñeca.</p>
+      </div>
+
+      <div onMouseMove="{{ onTilt }}" onMouseLeave="{{ onTiltLeave }}" style="position:relative;border-radius:22px;padding:28px;min-height:330px;background:linear-gradient(165deg,rgba(23,47,82,.55),rgba(10,21,40,.7));border:1px solid rgba(155,182,214,.14);overflow:hidden;cursor:pointer;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .3s ease,border-color .3s ease;box-shadow:0 20px 50px rgba(0,0,0,.35)" style-hover="box-shadow:0 36px 80px rgba(0,0,0,.55);border-color:rgba(155,182,214,.4)" onClick="{{ goCatalogCat }}" data-cat="Cronógrafos">
+        <div data-sheen style="position:absolute;inset:0;opacity:0;transition:opacity .3s ease;pointer-events:none"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.2em;color:#7d93b3">9 piezas</span>
+          <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(155,182,214,.25);color:#aebfd6">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="18" x2="18" y2="6" stroke-linecap="round"></line><polyline points="9 6 18 6 18 15" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+          </span>
+        </div>
+        <div style="height:150px;margin:18px 0;border-radius:50%;width:150px;margin-left:auto;margin-right:auto;background:repeating-linear-gradient(45deg,rgba(155,182,214,.08) 0 8px,transparent 8px 16px);border:1px solid rgba(155,182,214,.18);display:grid;place-items:center;font:500 9px/1.5 'Geist Mono',monospace;letter-spacing:.14em;color:#5e759a;text-align:center">render<br>reloj</div>
+        <h3 style="margin:0;font:500 27px/1 'EB Garamond',serif;color:#f4efe4">Cronógrafos</h3>
+        <p style="margin:10px 0 0;font:400 13px/1.5 Inter,sans-serif;color:#8fa1bd">Medir el instante. Precisión deportiva de pulsador.</p>
+      </div>
+
+      <div onMouseMove="{{ onTilt }}" onMouseLeave="{{ onTiltLeave }}" style="position:relative;border-radius:22px;padding:28px;min-height:330px;background:linear-gradient(165deg,rgba(95,132,176,.22),rgba(10,21,40,.72));border:1px solid rgba(155,182,214,.3);overflow:hidden;cursor:pointer;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .3s ease,border-color .3s ease;box-shadow:0 20px 50px rgba(0,0,0,.4)" style-hover="box-shadow:0 36px 80px rgba(0,0,0,.6);border-color:rgba(155,182,214,.55)" onClick="{{ goCatalogCat }}" data-cat="Edición Limitada">
+        <div data-sheen style="position:absolute;inset:0;opacity:0;transition:opacity .3s ease;pointer-events:none"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <span style="font:500 9px/1 'Geist Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#0c1a30;background:#9bb6d6;padding:5px 10px;border-radius:100px">Numerada</span>
+          <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(155,182,214,.4);color:#dde6f2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="18" x2="18" y2="6" stroke-linecap="round"></line><polyline points="9 6 18 6 18 15" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+          </span>
+        </div>
+        <div style="height:150px;margin:18px 0;border-radius:50%;width:150px;margin-left:auto;margin-right:auto;background:repeating-linear-gradient(45deg,rgba(206,222,244,.12) 0 8px,transparent 8px 16px);border:1px solid rgba(155,182,214,.3);display:grid;place-items:center;font:500 9px/1.5 'Geist Mono',monospace;letter-spacing:.14em;color:#aebfd6;text-align:center">render<br>reloj</div>
+        <h3 style="margin:0;font:500 27px/1 'EB Garamond',serif;color:#f6f2e8">Edición Limitada</h3>
+        <p style="margin:10px 0 0;font:400 13px/1.5 Inter,sans-serif;color:#aebfd6">Series de menos de 50. Cada una con su certificado de autoría.</p>
+      </div>
+
+      <div onMouseMove="{{ onTilt }}" onMouseLeave="{{ onTiltLeave }}" style="position:relative;border-radius:22px;padding:28px;min-height:330px;background:linear-gradient(165deg,rgba(23,47,82,.55),rgba(10,21,40,.7));border:1px solid rgba(155,182,214,.14);overflow:hidden;cursor:pointer;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .3s ease,border-color .3s ease;box-shadow:0 20px 50px rgba(0,0,0,.35)" style-hover="box-shadow:0 36px 80px rgba(0,0,0,.55);border-color:rgba(155,182,214,.4)" onClick="{{ goCatalogCat }}" data-cat="Esqueleto">
+        <div data-sheen style="position:absolute;inset:0;opacity:0;transition:opacity .3s ease;pointer-events:none"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.2em;color:#7d93b3">6 piezas</span>
+          <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(155,182,214,.25);color:#aebfd6">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="18" x2="18" y2="6" stroke-linecap="round"></line><polyline points="9 6 18 6 18 15" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+          </span>
+        </div>
+        <div style="height:150px;margin:18px 0;border-radius:50%;width:150px;margin-left:auto;margin-right:auto;background:repeating-linear-gradient(45deg,rgba(155,182,214,.08) 0 8px,transparent 8px 16px);border:1px solid rgba(155,182,214,.18);display:grid;place-items:center;font:500 9px/1.5 'Geist Mono',monospace;letter-spacing:.14em;color:#5e759a;text-align:center">render<br>reloj</div>
+        <h3 style="margin:0;font:500 27px/1 'EB Garamond',serif;color:#f4efe4">Esqueleto</h3>
+        <p style="margin:10px 0 0;font:400 13px/1.5 Inter,sans-serif;color:#8fa1bd">El mecanismo desnudo. Arquitectura visible del movimiento.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED (creative asymmetric grid) -->
+  <section id="destacados" style="position:relative;z-index:10;padding:90px 6vw 120px;background:#070f1d">
+    <div style="margin-bottom:50px">
+      <div style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.26em;text-transform:uppercase;color:#7d93b3;margin-bottom:18px">02 — Selección de la Casa</div>
+      <h2 style="margin:0;font:500 50px/1.02 'EB Garamond',serif;color:#f4efe4">Piezas <span style="font-style:italic;color:#bcd0ea">destacadas</span></h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:248px;gap:20px">
+      <!-- tall feature -->
+      <article style="grid-column:span 5;grid-row:span 2;position:relative;border-radius:24px;overflow:hidden;padding:34px;background:linear-gradient(160deg,rgba(95,132,176,.18),rgba(9,20,38,.85));border:1px solid rgba(155,182,214,.16);backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.4);cursor:pointer;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s" style-hover="transform:translateY(-8px);box-shadow:0 44px 90px rgba(0,0,0,.6);border-color:rgba(155,182,214,.45)" data-id="p1" onClick="{{ openDetailFromCard }}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font:500 9px/1 'Geist Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#0c1a30;background:#9bb6d6;padding:6px 12px;border-radius:100px">Pieza del mes</span>
+          <span style="font:500 11px/1 'Geist Mono',monospace;color:#7d93b3">DW-A39</span>
+        </div>
+        <div style="position:relative;height:330px;margin:24px 0;border-radius:18px;overflow:hidden;border:1px solid rgba(155,182,214,.18);box-shadow:inset 0 0 0 1px rgba(214,228,246,.08)">
+          <video src="uploads/Black_watch_with_green_accents_202607010733.mp4" autoPlay muted loop playsInline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,20,38,.15),rgba(9,20,38,.45));pointer-events:none"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end">
+          <div>
+            <h3 style="margin:0;font:500 34px/1 'EB Garamond',serif;color:#f6f2e8">Aérea Automático 39</h3>
+            <p style="margin:8px 0 0;font:400 13px/1.5 Inter,sans-serif;color:#8fa1bd;max-width:320px">Esfera guilloché en azul medianoche. Caja de acero pulido a espejo, 39 mm.</p>
+          </div>
+          <div style="text-align:right"><div style="font:500 26px/1 'EB Garamond',serif;color:#f4efe4">$55.800.000 COP</div></div>
+        </div>
+      </article>
+
+      <article style="grid-column:span 4;position:relative;border-radius:24px;overflow:hidden;padding:24px;background:rgba(255,255,255,.035);border:1px solid rgba(155,182,214,.12);backdrop-filter:blur(14px);box-shadow:0 18px 46px rgba(0,0,0,.34);cursor:pointer;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s" style-hover="transform:translateY(-8px);box-shadow:0 38px 80px rgba(0,0,0,.55);border-color:rgba(155,182,214,.4)" data-id="p2" onClick="{{ openDetailFromCard }}">
+        <div style="display:flex;gap:18px;align-items:center;height:100%">
+          <div style="flex:0 0 130px;height:130px;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(155,182,214,.08) 0 8px,transparent 8px 16px);border:1px solid rgba(155,182,214,.16);display:grid;place-items:center;font:500 9px/1.5 'Geist Mono',monospace;color:#5e759a;text-align:center">render</div>
+          <div>
+            <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#7d93b3">Cronógrafo</span>
+            <h3 style="margin:8px 0 0;font:500 24px/1.05 'EB Garamond',serif;color:#f4efe4">Marée Cronógrafo</h3>
+            <div style="font:500 19px/1 'EB Garamond',serif;color:#bcd0ea;margin-top:12px">$85.050.000 COP</div>
+          </div>
+        </div>
+      </article>
+
+      <article style="grid-column:span 3;position:relative;border-radius:24px;overflow:hidden;padding:24px;background:rgba(255,255,255,.035);border:1px solid rgba(155,182,214,.12);backdrop-filter:blur(14px);box-shadow:0 18px 46px rgba(0,0,0,.34);cursor:pointer;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s;display:flex;flex-direction:column;justify-content:space-between" style-hover="transform:translateY(-8px);box-shadow:0 38px 80px rgba(0,0,0,.55);border-color:rgba(155,182,214,.4)" data-id="p3" onClick="{{ openDetailFromCard }}">
+        <div style="height:96px;border-radius:14px;background:repeating-linear-gradient(45deg,rgba(155,182,214,.07) 0 9px,transparent 9px 18px);border:1px solid rgba(155,182,214,.14);display:grid;place-items:center;font:500 9px/1.4 'Geist Mono',monospace;color:#5e759a">render</div>
+        <div>
+          <h3 style="margin:0;font:500 21px/1.05 'EB Garamond',serif;color:#f4efe4">Nocturne 36</h3>
+          <div style="font:500 17px/1 'EB Garamond',serif;color:#bcd0ea;margin-top:8px">$41.400.000 COP</div>
+        </div>
+      </article>
+
+      <article style="grid-column:span 4;position:relative;border-radius:24px;overflow:hidden;padding:24px;background:rgba(255,255,255,.035);border:1px solid rgba(155,182,214,.12);backdrop-filter:blur(14px);box-shadow:0 18px 46px rgba(0,0,0,.34);cursor:pointer;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s;display:flex;flex-direction:column;justify-content:space-between" style-hover="transform:translateY(-8px);box-shadow:0 38px 80px rgba(0,0,0,.55);border-color:rgba(155,182,214,.4)" data-id="p4" onClick="{{ openDetailFromCard }}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#7d93b3">Esqueleto</span>
+          <span style="font:500 9px/1 'Geist Mono',monospace;letter-spacing:.14em;color:#0c1a30;background:#9bb6d6;padding:5px 9px;border-radius:100px">Solo 18</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
+          <div style="flex:0 0 84px;height:84px;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(155,182,214,.08) 0 8px,transparent 8px 16px);border:1px solid rgba(155,182,214,.16);display:grid;place-items:center;font:500 8px/1.4 'Geist Mono',monospace;color:#5e759a">render</div>
+          <div>
+            <h3 style="margin:0;font:500 23px/1.05 'EB Garamond',serif;color:#f4efe4">Squelette Or Blanc</h3>
+            <div style="font:500 18px/1 'EB Garamond',serif;color:#bcd0ea;margin-top:8px">$141.750.000 COP</div>
+          </div>
+        </div>
+      </article>
+
+      <article style="grid-column:span 3;position:relative;border-radius:24px;overflow:hidden;padding:24px;background:rgba(255,255,255,.035);border:1px solid rgba(155,182,214,.12);backdrop-filter:blur(14px);box-shadow:0 18px 46px rgba(0,0,0,.34);cursor:pointer;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s;display:flex;flex-direction:column;justify-content:space-between" style-hover="transform:translateY(-8px);box-shadow:0 38px 80px rgba(0,0,0,.55);border-color:rgba(155,182,214,.4)" data-id="p5" onClick="{{ openDetailFromCard }}">
+        <div style="height:96px;border-radius:14px;background:repeating-linear-gradient(45deg,rgba(155,182,214,.07) 0 9px,transparent 9px 18px);border:1px solid rgba(155,182,214,.14);display:grid;place-items:center;font:500 9px/1.4 'Geist Mono',monospace;color:#5e759a">render</div>
+        <div>
+          <h3 style="margin:0;font:500 21px/1.05 'EB Garamond',serif;color:#f4efe4">Méridien GMT</h3>
+          <div style="font:500 17px/1 'EB Garamond',serif;color:#bcd0ea;margin-top:8px">$66.600.000 COP</div>
+        </div>
+      </article>
+
+      <!-- wide CTA strip -->
+      <article style="grid-column:span 12;border-radius:24px;padding:34px 40px;background:linear-gradient(100deg,rgba(23,53,89,.6),rgba(95,132,176,.16));border:1px solid rgba(155,182,214,.18);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;box-shadow:0 20px 50px rgba(0,0,0,.35)">
+        <div>
+          <h3 style="margin:0;font:500 30px/1.05 'EB Garamond',serif;color:#f6f2e8">42 referencias esperan en el catálogo completo</h3>
+          <p style="margin:8px 0 0;font:400 14px/1.5 Inter,sans-serif;color:#9fb1cc">Filtra por complicación, material, diámetro y disponibilidad.</p>
+        </div>
+        <button onClick="{{ goCatalog }}" style="display:inline-flex;align-items:center;gap:11px;padding:17px 30px;border:none;border-radius:14px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;font:600 13px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .2s,box-shadow .3s" style-hover="transform:translateY(-2px);box-shadow:0 18px 44px rgba(95,132,176,.5),inset 0 1px 0 rgba(255,255,255,.7)" style-active="transform:translateY(1px) scale(.99)">Abrir catálogo
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="19" y2="12" stroke-linecap="round"></line><polyline points="13 6 19 12 13 18" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        </button>
+      </article>
+    </div>
+  </section>
+
+  <!-- CRAFTSMANSHIP (light ivory band) -->
+  <section id="la-casa" style="position:relative;z-index:10;background:linear-gradient(165deg,#f6f1e6,#ece3d1);color:#14233f;padding:120px 6vw;overflow:hidden">
+    <div style="position:absolute;right:-4vw;top:-4vw;font:500 24vw/0.8 'EB Garamond',serif;color:rgba(20,35,63,.04);font-style:italic;pointer-events:none">D</div>
+    <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:70px;align-items:center;position:relative;z-index:2">
+      <div>
+        <div style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.26em;text-transform:uppercase;color:#6a7a96;margin-bottom:22px">La manufactura</div>
+        <h2 style="margin:0;font:500 52px/1.05 'EB Garamond',serif;color:#14233f;max-width:520px">El tiempo, medido <span style="font-style:italic;color:#3a5a8f">sin prisa</span>.</h2>
+        <p style="margin:26px 0 0;max-width:440px;font:400 16px/1.7 Inter,sans-serif;color:#4a5a76">Cada calibre Diro's nace en nuestro taller. Ensamblamos a mano, pulimos con paciencia y certificamos una a una. Ningún reloj sale de la Casa sin haber sido firmado por su relojero.</p>
+        <div style="display:flex;gap:14px;margin-top:34px">
+          <button onClick="{{ goCatalog }}" style="display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border:none;border-radius:14px;background:linear-gradient(180deg,#16294a,#0c1a30);color:#f4efe4;font:600 13px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;box-shadow:0 12px 30px rgba(12,26,48,.3);transition:transform .2s,box-shadow .3s" style-hover="transform:translateY(-2px);box-shadow:0 18px 42px rgba(12,26,48,.45)" style-active="transform:translateY(1px) scale(.99)">Conoce el taller</button>
+        </div>
+      </div>
+      <div style="position:relative">
+        <div style="position:relative;border-radius:24px;height:440px;overflow:hidden;border:1px solid rgba(20,35,63,.14);box-shadow:0 30px 70px rgba(20,35,63,.22)">
+          <video src="uploads/Luxury_watch_commercial_montage_1080p_202607010733.mp4" autoPlay muted loop playsInline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
+          <div style="position:absolute;inset:0;background:linear-gradient(160deg,rgba(20,35,63,.05),rgba(20,35,63,.28));pointer-events:none"></div>
+        </div>
+        <div style="position:absolute;bottom:-26px;left:-26px;padding:20px 24px;border-radius:18px;background:#fff;border:1px solid rgba(20,35,63,.1);box-shadow:0 20px 50px rgba(20,35,63,.2)">
+          <div style="font:500 38px/1 'EB Garamond',serif;color:#14233f">100<span style="color:#3a5a8f">%</span></div>
+          <div style="font:500 10px/1.5 'Geist Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#6a7a96;margin-top:4px">originales</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </div><!-- /landingWrap -->
+
+  <!-- CATALOG -->
+  <div data-screen-label="Catálogo" style="{{ catalogWrap }}">
+    <section style="position:relative;z-index:10;padding:68px 6vw 36px;background:radial-gradient(900px 520px at 82% -10%,#173559 0%,rgba(23,53,89,0) 62%),linear-gradient(180deg,#0a1a31,#070f1d)">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:24px">
+        <div>
+          <div style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.26em;text-transform:uppercase;color:#7d93b3;margin-bottom:16px">Boutique · Inventario en vivo</div>
+          <h1 style="margin:0;font:500 56px/1 'EB Garamond',serif;color:#f4efe4">El Catálogo</h1>
+          <p style="margin:14px 0 0;font:400 15px/1.5 Inter,sans-serif;color:#8fa1bd"><span style="color:#bcd0ea;font-weight:600">{{ totalInventory }}</span> referencias en inventario · se actualiza al instante</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;border:1px solid rgba(155,182,214,.18);border-radius:12px;background:rgba(255,255,255,.03)">
+            <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#7d93b3">Ordenar</span>
+            <select value="{{ sort }}" onChange="{{ setSort }}" style="background:transparent;border:none;outline:none;color:#eef2f8;font:500 13px/1 Inter,sans-serif;cursor:pointer">
+              <option value="featured" style="color:#0c1a30">Destacados</option>
+              <option value="price-asc" style="color:#0c1a30">Precio · menor</option>
+              <option value="price-desc" style="color:#0c1a30">Precio · mayor</option>
+              <option value="name" style="color:#0c1a30">Nombre A–Z</option>
+            </select>
+          </div>
+          <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ openModal }}" style="display:flex;align-items:center;gap:9px;height:46px;padding:0 20px;border:none;border-radius:12px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;cursor:pointer;font:600 13px/1 Inter,sans-serif;letter-spacing:.03em;box-shadow:0 10px 26px rgba(0,0,0,.4);transition:transform .2s,box-shadow .25s" style-hover="transform:translateY(-2px);box-shadow:0 16px 36px rgba(95,132,176,.5)" style-active="transform:translateY(1px) scale(.98)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"></line><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"></line></svg>
+              Subir artículo
+            </button>
+          </sc-if>
+        </div>
+      </div>
+    </section>
+
+    <section style="position:relative;z-index:10;display:grid;grid-template-columns:288px 1fr;gap:28px;padding:10px 6vw 110px;align-items:start">
+      <!-- SIDEBAR -->
+      <aside style="position:sticky;top:92px;border-radius:22px;padding:24px;background:linear-gradient(165deg,rgba(23,47,82,.45),rgba(10,21,40,.7));border:1px solid rgba(155,182,214,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 24px 60px rgba(0,0,0,.4)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <span style="font:600 12px/1 'Geist Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#aebfd6">Filtros</span>
+          <button onClick="{{ resetFilters }}" style="background:none;border:none;cursor:pointer;font:500 11px/1 Inter,sans-serif;color:#7d93b3;transition:color .2s" style-hover="color:#fff">Limpiar</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border:1px solid rgba(155,182,214,.2);border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:24px;transition:border-color .2s" style-focus-within="border-color:rgba(155,182,214,.5)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7d93b3" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6.5"></circle><line x1="15.5" y1="15.5" x2="21" y2="21" stroke-linecap="round"></line></svg>
+          <input id="catalog-search" value="{{ q }}" onInput="{{ setQ }}" placeholder="Buscar pieza o ref." style="flex:1;min-width:0;border:none;outline:none;background:transparent;color:#eef2f8;font:400 13px/1 Inter,sans-serif">
+        </div>
+        <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#5e759a;margin-bottom:12px">Colección</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:26px">
+          <sc-for list="{{ catCounts }}" as="cat" hint-placeholder-count="4">
+            <button data-cat="{{ cat.name }}" onClick="{{ toggleCat }}" style="{{ cat.pill }}">
+              <span>{{ cat.name }}</span>
+              <span style="font:500 11px/1 'Geist Mono',monospace;opacity:.7">{{ cat.count }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <span style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#5e759a">Precio máx.</span>
+          <span style="font:500 13px/1 'EB Garamond',serif;color:#bcd0ea">{{ maxPriceLabel }}</span>
+        </div>
+        <input type="range" min="40000000" max="150000000" step="1000000" value="{{ maxPrice }}" onInput="{{ setMaxPrice }}" style="width:100%;accent-color:#5f84b0;cursor:pointer">
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font:500 10px/1 'Geist Mono',monospace;color:#5e759a"><span>$40M</span><span>$150M+</span></div>
+        <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:26px;padding:16px;border-radius:14px;background:rgba(95,132,176,.1);border:1px solid rgba(155,182,214,.16)">
+          <div style="font:500 13px/1.4 'EB Garamond',serif;color:#dde6f2">¿Falta una pieza?</div>
+          <p style="margin:6px 0 12px;font:400 11px/1.5 Inter,sans-serif;color:#8fa1bd">Súbela al inventario en segundos, sin código.</p>
+          <button onClick="{{ openModal }}" style="width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px;border:1px solid rgba(155,182,214,.3);border-radius:10px;background:rgba(255,255,255,.04);color:#f4efe4;cursor:pointer;font:600 11px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;transition:all .2s" style-hover="background:rgba(155,182,214,.18);border-color:rgba(155,182,214,.5)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"></line><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"></line></svg>
+            Subir artículo
+          </button>
+        </div>
+        </sc-if>
+      </aside>
+
+      <!-- GRID -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <span style="font:400 13px/1 Inter,sans-serif;color:#8fa1bd"><span style="color:#f4efe4;font-weight:600">{{ productCount }}</span> piezas disponibles</span>
+        </div>
+        <sc-if value="{{ hasResults }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+            <sc-for list="{{ products }}" as="item" hint-placeholder-count="6">
+              <article data-id="{{ item.id }}" onClick="{{ openDetailFromCard }}" onMouseMove="{{ onTilt }}" onMouseLeave="{{ onTiltLeave }}" style="position:relative;border-radius:22px;padding:22px;background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(155,182,214,.14);overflow:hidden;cursor:pointer;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .3s ease,border-color .3s ease;box-shadow:0 18px 44px rgba(0,0,0,.32)" style-hover="box-shadow:0 34px 74px rgba(0,0,0,.5);border-color:rgba(155,182,214,.4)">
+                <div data-sheen style="position:absolute;inset:0;opacity:0;transition:opacity .3s ease;pointer-events:none"></div>
+                <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                  <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.12em;color:#7d93b3">{{ item.ref }}</span>
+                  <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+                    <button data-id="{{ item.id }}" onClick="{{ deleteProduct }}" title="Quitar del inventario" style="display:grid;place-items:center;width:28px;height:28px;border:1px solid rgba(155,182,214,.16);border-radius:8px;background:rgba(255,255,255,.02);color:#7d93b3;cursor:pointer;transition:all .2s" style-hover="background:rgba(224,134,122,.18);border-color:rgba(224,134,122,.5);color:#e8a89e">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2m-9 0 1 13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-13" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </button>
+                  </sc-if>
+                </div>
+                <div style="position:relative;z-index:2;height:170px;display:grid;place-items:center;margin-bottom:14px">
+                  <sc-if value="{{ item.hasImg }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:contents">{{ item.imgEl }}</div>
+                  </sc-if>
+                  <sc-if value="{{ item.noImg }}" hint-placeholder-val="{{ true }}">
+                    <div style="position:relative;width:150px;height:150px;border-radius:50%;background:conic-gradient(from 215deg,#22384f,#6f93ba,#1a2c46,#557aa3,#22384f);box-shadow:0 16px 40px rgba(0,0,0,.5),inset 0 1px 10px rgba(214,228,246,.4),inset 0 -10px 26px rgba(7,15,29,.6);display:grid;place-items:center">
+                      <div style="position:relative;width:122px;height:122px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 36%,#1d3d68,#0b1f3a 60%,#081831);box-shadow:inset 0 0 26px rgba(5,12,26,.85),inset 0 0 0 1px rgba(155,182,214,.18)">
+                        <div style="position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,rgba(155,182,214,.05) 0 1px,transparent 1px 4px);pointer-events:none"></div>
+                        <div style="position:absolute;left:50%;top:8px;width:3px;height:11px;border-radius:2px;background:#eef2f8;transform:translateX(-50%)"></div>
+                        <div style="position:absolute;left:50%;bottom:8px;width:3px;height:11px;border-radius:2px;background:#9bb6d6;transform:translateX(-50%)"></div>
+                        <div style="position:absolute;top:50%;left:8px;width:11px;height:3px;border-radius:2px;background:#9bb6d6;transform:translateY(-50%)"></div>
+                        <div style="position:absolute;top:50%;right:8px;width:11px;height:3px;border-radius:2px;background:#9bb6d6;transform:translateY(-50%)"></div>
+                        <div style="position:absolute;top:33px;left:0;right:0;text-align:center;font:600 11px/1 'EB Garamond',serif;color:#f1f4fa">Diro's</div>
+                        <div style="position:absolute;inset:0;display:grid;place-items:center;transform:rotate(305deg)"><div style="width:5px;height:34px;border-radius:3px;background:linear-gradient(180deg,#f4efe4,#9bb6d6);transform:translateY(-15px)"></div></div>
+                        <div style="position:absolute;inset:0;display:grid;place-items:center;transform:rotate(58deg)"><div style="width:3px;height:48px;border-radius:2px;background:linear-gradient(180deg,#eef2f8,#7fa8d8);transform:translateY(-22px)"></div></div>
+                        <div style="position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#f6f2e8,#5a7da6);transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(7,15,29,.5)"></div>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+                <div style="position:relative;z-index:2">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap">
+                    <span style="font:500 9px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#9bb6d6;background:rgba(95,132,176,.16);border:1px solid rgba(155,182,214,.22);padding:5px 9px;border-radius:100px">{{ item.catLabel }}</span>
+                    <sc-if value="{{ item.isLimited }}" hint-placeholder-val="{{ false }}">
+                      <span style="font:500 9px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#0c1a30;background:#9bb6d6;padding:5px 9px;border-radius:100px">{{ item.availability }}</span>
+                    </sc-if>
+                  </div>
+                  <h3 style="margin:0;font:500 21px/1.1 'EB Garamond',serif;color:#f4efe4">{{ item.name }}</h3>
+                  <div style="display:flex;gap:14px;margin-top:10px">
+                    <span style="font:400 11px/1 'Geist Mono',monospace;color:#7d93b3">⌀ {{ item.diameter }}</span>
+                    <span style="font:400 11px/1 'Geist Mono',monospace;color:#7d93b3">{{ item.water }}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px">
+                    <span style="font:500 21px/1 'EB Garamond',serif;color:#f4efe4">{{ item.priceLabel }}</span>
+                    <button data-id="{{ item.id }}" onClick="{{ addToCartProduct }}" style="display:flex;align-items:center;gap:7px;padding:11px 16px;border:none;border-radius:11px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;cursor:pointer;font:600 11px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .18s,box-shadow .25s" style-hover="transform:translateY(-2px);box-shadow:0 12px 28px rgba(95,132,176,.5)" style-active="transform:translateY(1px) scale(.97)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"></line><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"></line></svg>
+                      Añadir
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align:center;padding:90px 20px;border-radius:22px;background:rgba(255,255,255,.02);border:1px dashed rgba(155,182,214,.2)">
+            <div style="font:500 24px/1.3 'EB Garamond',serif;color:#cdd8e8">Sin resultados</div>
+            <p style="margin:10px 0 22px;font:400 13px/1.5 Inter,sans-serif;color:#7d93b3">Ajusta los filtros para ver más piezas.</p>
+            <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ openModal }}" style="display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border:none;border-radius:12px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;cursor:pointer;font:600 12px/1 Inter,sans-serif;letter-spacing:.04em;box-shadow:0 10px 26px rgba(0,0,0,.4)">Subir artículo</button>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+  </div>
+
+  <!-- PRODUCT DETAIL -->
+  <div data-screen-label="Detalle" style="{{ detailWrap }}">
+    <sc-if value="{{ hasDetail }}" hint-placeholder-val="{{ false }}">
+    <section style="position:relative;z-index:10;padding:30px 6vw 110px;background:radial-gradient(1000px 720px at 22% 6%,#12294a 0%,rgba(18,41,74,0) 58%),linear-gradient(180deg,#0a1a31,#070f1d)">
+      <div style="display:flex;align-items:center;gap:11px;margin-bottom:34px">
+        <button onClick="{{ backCatalog }}" style="display:flex;align-items:center;gap:7px;background:none;border:none;color:#9fb1cc;cursor:pointer;font:500 12px/1 Inter,sans-serif;letter-spacing:.02em;transition:color .2s;padding:0" style-hover="color:#fff">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 6 9 12 15 18" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+          Catálogo
+        </button>
+        <span style="color:#41526e">/</span>
+        <span style="font:500 12px/1 Inter,sans-serif;color:#cdd8e8">{{ detail.name }}</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:start">
+        <!-- GALLERY -->
+        <div>
+          <div onMouseMove="{{ spin }}" onMouseLeave="{{ spinEnd }}" onMouseUp="{{ spinEnd }}" style="position:relative;border-radius:28px;overflow:hidden;aspect-ratio:1/1;background:radial-gradient(circle at 50% 38%,#15355c,#0a1a31 72%);border:1px solid rgba(155,182,214,.16);box-shadow:0 40px 90px rgba(0,0,0,.5);display:grid;place-items:center;cursor:ew-resize;user-select:none">
+            <div style="position:absolute;inset:0;opacity:.5;pointer-events:none;background-image:radial-gradient(circle at 1px 1px,rgba(155,182,214,.08) 1px,transparent 0);background-size:26px 26px"></div>
+            <div style="position:absolute;top:18px;left:18px;display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:100px;background:rgba(8,16,30,.6);backdrop-filter:blur(10px);border:1px solid rgba(155,182,214,.2);font:500 10px/1 'Geist Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#aebfd6;pointer-events:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a9 9 0 1 1-3-6.7" stroke-linecap="round"></path><polyline points="21 3 21 8 16 8" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+              360° · arrastra
+            </div>
+            <sc-if value="{{ detail.isLimited }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;top:18px;right:18px;padding:8px 13px;border-radius:100px;background:#9bb6d6;color:#0c1a30;font:600 10px/1 'Geist Mono',monospace;letter-spacing:.12em;text-transform:uppercase;pointer-events:none">{{ detail.availability }}</div>
+            </sc-if>
+            <div style="{{ detailRotStyle }}">
+              <sc-if value="{{ detail.hasImg }}" hint-placeholder-val="{{ false }}">
+                <div style="width:340px;height:340px;pointer-events:none">{{ detail.imgElLarge }}</div>
+              </sc-if>
+              <sc-if value="{{ detail.noImg }}" hint-placeholder-val="{{ true }}">
+                <div style="position:relative;width:360px;height:360px;border-radius:50%;background:conic-gradient(from 215deg,#22384f,#6f93ba,#1a2c46,#557aa3,#20344d,#6f93ba,#22384f);box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 2px 18px rgba(214,228,246,.4),inset 0 -16px 44px rgba(7,15,29,.7);display:grid;place-items:center;pointer-events:none">
+                  <div style="position:relative;width:300px;height:300px;border-radius:50%;background:conic-gradient(from 35deg,#16273f,#4d6f98,#22384f,#5a7da6,#16273f);box-shadow:inset 0 0 0 1px rgba(214,228,246,.22),inset 0 6px 16px rgba(7,15,29,.6);display:grid;place-items:center">
+                    <div style="position:relative;width:244px;height:244px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 36%,#1d3d68 0%,#102744 54%,#081831 100%);box-shadow:inset 0 0 34px rgba(5,12,26,.85),inset 0 0 0 1px rgba(155,182,214,.2)">
+                      <div style="position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,rgba(155,182,214,.05) 0 1.5px,transparent 1.5px 5px);opacity:.7"></div>
+                      <div style="position:absolute;left:50%;top:9px;width:4px;height:18px;border-radius:2px;background:#eef2f8;transform:translateX(-50%)"></div>
+                      <div style="position:absolute;left:50%;bottom:9px;width:4px;height:18px;border-radius:2px;background:#9bb6d6;transform:translateX(-50%)"></div>
+                      <div style="position:absolute;top:50%;left:9px;width:18px;height:4px;border-radius:2px;background:#9bb6d6;transform:translateY(-50%)"></div>
+                      <div style="position:absolute;top:50%;right:9px;width:18px;height:4px;border-radius:2px;background:#9bb6d6;transform:translateY(-50%)"></div>
+                      <div style="position:absolute;left:50%;top:50%;width:2px;height:18px;background:#5e759a;transform:translate(-50%,-50%) rotate(30deg) translateY(-104px)"></div>
+                      <div style="position:absolute;left:50%;top:50%;width:2px;height:18px;background:#5e759a;transform:translate(-50%,-50%) rotate(60deg) translateY(-104px)"></div>
+                      <div style="position:absolute;left:50%;top:50%;width:2px;height:18px;background:#5e759a;transform:translate(-50%,-50%) rotate(120deg) translateY(-104px)"></div>
+                      <div style="position:absolute;left:50%;top:50%;width:2px;height:18px;background:#5e759a;transform:translate(-50%,-50%) rotate(150deg) translateY(-104px)"></div>
+                      <div style="position:absolute;left:50%;top:50%;width:2px;height:18px;background:#5e759a;transform:translate(-50%,-50%) rotate(210deg) translateY(-104px)"></div>
+                      <div style="position:absolute;left:50%;top:50%;width:2px;height:18px;background:#5e759a;transform:translate(-50%,-50%) rotate(240deg) translateY(-104px)"></div>
+                      <div style="position:absolute;left:50%;top:50%;width:2px;height:18px;background:#5e759a;transform:translate(-50%,-50%) rotate(300deg) translateY(-104px)"></div>
+                      <div style="position:absolute;left:50%;top:50%;width:2px;height:18px;background:#5e759a;transform:translate(-50%,-50%) rotate(330deg) translateY(-104px)"></div>
+                      <div style="position:absolute;top:64px;left:0;right:0;text-align:center;font:600 17px/1 'EB Garamond',serif;letter-spacing:.04em;color:#f1f4fa">Diro's</div>
+
+                      <div style="position:absolute;bottom:60px;left:0;right:0;text-align:center;font:500 6px/1 'Geist Mono',monospace;letter-spacing:.3em;color:#5e759a">ORIGINAL</div>
+                      <div style="position:absolute;top:50%;right:22px;transform:translateY(-50%);width:22px;height:18px;border-radius:3px;background:linear-gradient(180deg,#f6f2e8,#e1d8c4);color:#0c1a30;display:grid;place-items:center;font:600 10px/1 Inter,sans-serif">26</div>
+                      <div style="position:absolute;inset:0;display:grid;place-items:center;transform:rotate(305deg)"><div style="width:7px;height:66px;border-radius:4px;background:linear-gradient(180deg,#f4efe4 60%,#9bb6d6);transform:translateY(-30px);box-shadow:0 2px 7px rgba(0,0,0,.5)"></div></div>
+                      <div style="position:absolute;inset:0;display:grid;place-items:center;transform:rotate(58deg)"><div style="width:4px;height:94px;border-radius:3px;background:linear-gradient(180deg,#eef2f8 60%,#7fa8d8);transform:translateY(-44px);box-shadow:0 2px 7px rgba(0,0,0,.5)"></div></div>
+                      <div style="position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#f6f2e8,#5a7da6);transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(7,15,29,.45)"></div>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;margin-top:18px">
+            <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Girar</span>
+            <input type="range" min="0" max="360" value="{{ detailRot }}" onInput="{{ setRot }}" style="flex:1;accent-color:#5f84b0;cursor:pointer">
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px">
+            <div style="aspect-ratio:1/1;border-radius:14px;background:radial-gradient(circle at 50% 40%,#14305a,#0a1a31);border:1px solid rgba(155,182,214,.22);display:grid;place-items:center;cursor:pointer;transition:border-color .2s" style-hover="border-color:rgba(155,182,214,.5)"><div style="width:42px;height:42px;border-radius:50%;background:conic-gradient(from 35deg,#16273f,#4d6f98,#22384f,#5a7da6,#16273f)"></div></div>
+            <div style="aspect-ratio:1/1;border-radius:14px;background:rgba(255,255,255,.02);border:1px solid rgba(155,182,214,.12);display:grid;place-items:center;cursor:pointer;transition:border-color .2s" style-hover="border-color:rgba(155,182,214,.4)"><div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(120deg,#1d3d68,#0b1f3a)"></div></div>
+            <div style="aspect-ratio:1/1;border-radius:14px;background:rgba(255,255,255,.02);border:1px solid rgba(155,182,214,.12);display:grid;place-items:center;cursor:pointer;transition:border-color .2s" style-hover="border-color:rgba(155,182,214,.4)"><div style="width:42px;height:42px;border-radius:8px;background:linear-gradient(120deg,#22384f,#0b1f3a)"></div></div>
+            <div style="aspect-ratio:1/1;border-radius:14px;background:rgba(255,255,255,.02);border:1px solid rgba(155,182,214,.12);display:grid;place-items:center;cursor:pointer;transition:border-color .2s" style-hover="border-color:rgba(155,182,214,.4)"><div style="width:42px;height:24px;border-radius:6px;background:linear-gradient(120deg,#1a2c46,#557aa3)"></div></div>
+          </div>
+        </div>
+
+        <!-- INFO -->
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+            <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#9bb6d6;background:rgba(95,132,176,.16);border:1px solid rgba(155,182,214,.22);padding:6px 11px;border-radius:100px">{{ detail.catLabel }}</span>
+            <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.14em;color:#7d93b3">Ref. {{ detail.ref }}</span>
+          </div>
+          <h1 style="margin:0;font:500 52px/1.02 'EB Garamond',serif;color:#f4efe4">{{ detail.name }}</h1>
+          <p style="margin:18px 0 0;max-width:460px;font:400 16px/1.7 Inter,sans-serif;color:#a9b8cf">{{ detail.desc }}</p>
+          <div style="display:flex;align-items:baseline;gap:16px;margin-top:28px">
+            <span style="font:500 42px/1 'EB Garamond',serif;color:#f6f2e8">{{ detail.priceLabel }}</span>
+            <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#9bb6d6">{{ detail.availability }}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:32px">
+            <sc-if value="{{ detail.hasMovement }}" hint-placeholder-val="{{ true }}">
+            <div style="border-radius:16px;padding:18px;background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(155,182,214,.14);box-shadow:0 14px 34px rgba(0,0,0,.28)">
+              <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#7d93b3">Movimiento</div>
+              <div style="font:500 16px/1.3 'EB Garamond',serif;color:#f4efe4;margin-top:10px">{{ detail.movement }}</div>
+            </div>
+            </sc-if>
+            <sc-if value="{{ detail.hasDiameter }}" hint-placeholder-val="{{ true }}">
+            <div style="border-radius:16px;padding:18px;background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(155,182,214,.14);box-shadow:0 14px 34px rgba(0,0,0,.28)">
+              <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#7d93b3">Diámetro</div>
+              <div style="font:500 16px/1.3 'EB Garamond',serif;color:#f4efe4;margin-top:10px">{{ detail.diameter }}</div>
+            </div>
+            </sc-if>
+            <sc-if value="{{ detail.hasWater }}" hint-placeholder-val="{{ true }}">
+            <div style="border-radius:16px;padding:18px;background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(155,182,214,.14);box-shadow:0 14px 34px rgba(0,0,0,.28)">
+              <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#7d93b3">Hermeticidad</div>
+              <div style="font:500 16px/1.3 'EB Garamond',serif;color:#f4efe4;margin-top:10px">{{ detail.water }}</div>
+            </div>
+            </sc-if>
+            <div style="border-radius:16px;padding:18px;background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(155,182,214,.14);box-shadow:0 14px 34px rgba(0,0,0,.28)">
+              <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#7d93b3">Colección</div>
+              <div style="font:500 16px/1.3 'EB Garamond',serif;color:#f4efe4;margin-top:10px">{{ detail.catLabel }}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:14px;margin-top:30px">
+            <button data-id="{{ detail.id }}" onClick="{{ addToCartProduct }}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:11px;padding:18px;border:none;border-radius:14px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;cursor:pointer;font:600 13px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .2s,box-shadow .3s" style-hover="transform:translateY(-2px);box-shadow:0 18px 44px rgba(95,132,176,.5),inset 0 1px 0 rgba(255,255,255,.7)" style-active="transform:translateY(1px) scale(.99)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"></line><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"></line></svg>
+              Añadir al carrito
+            </button>
+            <button title="Guardar" style="display:grid;place-items:center;width:58px;height:58px;border:1px solid rgba(155,182,214,.3);border-radius:14px;background:rgba(255,255,255,.03);color:#cdd8e8;cursor:pointer;transition:all .25s" style-hover="background:rgba(155,182,214,.16);border-color:rgba(155,182,214,.55);color:#fff" style-active="transform:scale(.96)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.6-9.2-9.1C1.3 8 2.6 4.8 5.7 4.3 7.8 4 9.6 5.2 12 7.6c2.4-2.4 4.2-3.6 6.3-3.3 3.1.5 4.4 3.7 2.9 6.6C19 15.4 12 20 12 20Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+          </div>
+          <div style="margin-top:30px;display:flex;flex-direction:column;gap:1px;border-radius:16px;overflow:hidden;border:1px solid rgba(155,182,214,.12)">
+            <div style="display:flex;align-items:center;gap:14px;padding:16px 18px;background:rgba(255,255,255,.025)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9bb6d6" stroke-width="1.5"><path d="M12 3 4 6v6c0 4.5 3.3 7.6 8 9 4.7-1.4 8-4.5 8-9V6l-8-3Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <div><div style="font:500 13px/1 Inter,sans-serif;color:#dde6f2">Garantía de la Casa · 5 años</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;padding:16px 18px;background:rgba(255,255,255,.025)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9bb6d6" stroke-width="1.5"><rect x="2" y="7" width="14" height="10" rx="1.5"></rect><path d="M16 10h3.5L22 13v4h-6" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="6" cy="18" r="1.6"></circle><circle cx="18" cy="18" r="1.6"></circle></svg>
+              <div><div style="font:500 13px/1 Inter,sans-serif;color:#dde6f2">Envío asegurado y gratuito en todo el mundo</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;padding:16px 18px;background:rgba(255,255,255,.025)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9bb6d6" stroke-width="1.5"><path d="M3 12a9 9 0 1 0 3-6.7" stroke-linecap="round"></path><polyline points="3 3 3 8 8 8" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+              <div><div style="font:500 13px/1 Inter,sans-serif;color:#dde6f2">30 días para cambiar de opinión</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="site-footer" style="position:relative;z-index:10;background:#070f1d;padding:90px 6vw 40px;border-top:1px solid rgba(155,182,214,.1);overflow:hidden">
+    <div style="position:absolute;inset:0;opacity:.4;pointer-events:none;background-image:radial-gradient(circle at 1px 1px,rgba(155,182,214,.1) 1px,transparent 0);background-size:32px 32px"></div>
+    <div style="position:relative;z-index:2">
+      <!-- newsletter -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;padding-bottom:60px;border-bottom:1px solid rgba(155,182,214,.1)">
+        <div>
+          <h3 style="margin:0;font:500 38px/1.05 'EB Garamond',serif;color:#f4efe4">Cartas desde la Casa</h3>
+          <p style="margin:12px 0 0;font:400 15px/1.6 Inter,sans-serif;color:#8fa1bd;max-width:380px">Lanzamientos privados, listas de espera y notas de relojería. Sin ruido.</p>
+        </div>
+        <form onSubmit="{{ noSubmit }}" style="display:flex;gap:12px;align-items:center">
+          <div style="flex:1;display:flex;align-items:center;gap:12px;padding:0 18px;height:58px;border:1px solid rgba(155,182,214,.22);border-radius:14px;background:rgba(255,255,255,.03);transition:border-color .25s" style-focus-within="border-color:rgba(155,182,214,.55)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7d93b3" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6" stroke-linecap="round"></path></svg>
+            <input type="email" placeholder="tu@correo.com" style="flex:1;border:none;outline:none;background:transparent;color:#eef2f8;font:400 15px/1 Inter,sans-serif">
+          </div>
+          <button type="submit" style="display:grid;place-items:center;width:58px;height:58px;border:none;border-radius:14px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.4);transition:transform .2s,box-shadow .3s" style-hover="transform:translateY(-2px);box-shadow:0 16px 38px rgba(95,132,176,.5)" style-active="transform:translateY(1px) scale(.97)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="19" y2="12" stroke-linecap="round"></line><polyline points="13 6 19 12 13 18" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- columns -->
+      <div style="display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding:60px 0">
+        <div>
+          <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:18px">
+            <span style="font:600 26px/1 'EB Garamond',serif;color:#f4efe4">Diro's</span>
+            <span style="font:600 26px/1 'EB Garamond',serif;color:#f4efe4">Watchmaking</span>
+          </div>
+          <p style="margin:0;max-width:280px;font:400 13px/1.7 Inter,sans-serif;color:#7d93b3">Manufactura independiente de alta relojería. 100% originales, pieza a pieza.</p>
+          <div style="display:flex;flex-direction:column;gap:9px;margin-top:22px">
+            <a href="https://wa.me/573204220108" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:9px;font:400 13px/1.4 Inter,sans-serif;color:#aebfd6;text-decoration:none;transition:color .2s" style-hover="color:#fff">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              +57 320 422 0108
+            </a>
+            <a href="mailto:DirosWatchMarketing@gmail.com" style="display:flex;align-items:center;gap:9px;font:400 13px/1.4 Inter,sans-serif;color:#aebfd6;text-decoration:none;transition:color .2s;word-break:break-all" style-hover="color:#fff">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              DirosWatchMarketing@gmail.com
+            </a>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:22px">
+            <a href="https://instagram.com/diros_watchmaking" target="_blank" rel="noopener" title="@Diro's_WatchMaking" style="display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(155,182,214,.18);border-radius:11px;color:#aebfd6;transition:all .25s" style-hover="background:rgba(155,182,214,.14);color:#fff;border-color:rgba(155,182,214,.45)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
+            </a>
+            <a href="https://tiktok.com/@diros_watchmaking" target="_blank" rel="noopener" title="Diro's_WatchMaking" style="display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(155,182,214,.18);border-radius:11px;color:#aebfd6;transition:all .25s" style-hover="background:rgba(155,182,214,.14);color:#fff;border-color:rgba(155,182,214,.45)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.3 2.2 1.6 3.9 3.8 4.2v2.6c-1.3.1-2.5-.2-3.8-.9v5.9c0 3.3-2.5 5.7-5.7 5.7A5.6 5.6 0 0 1 5.3 15c0-3 2.3-5.4 5.4-5.4.4 0 .8 0 1.2.1v2.8c-.4-.1-.7-.2-1.1-.2-1.5 0-2.6 1.1-2.6 2.6 0 1.5 1.1 2.7 2.7 2.7 1.6 0 2.8-1.2 2.8-2.9V3h2.8Z"></path></svg>
+            </a>
+          </div>
+        </div>
+        <div>
+          <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#5e759a;margin-bottom:20px">Comprar</div>
+          <div style="display:flex;flex-direction:column;gap:13px">
+            <a href="#" onClick="{{ goCatalogCat }}" data-cat="Automáticos" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">Automáticos</a>
+            <a href="#" onClick="{{ goCatalogCat }}" data-cat="Cronógrafos" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">Cronógrafos</a>
+            <a href="#" onClick="{{ goCatalogCat }}" data-cat="Edición Limitada" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">Edición Limitada</a>
+            <a href="#" onClick="{{ navCatalog }}" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">Accesorios</a>
+          </div>
+        </div>
+        <div>
+          <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#5e759a;margin-bottom:20px">La Casa</div>
+          <div style="display:flex;flex-direction:column;gap:13px">
+            <a href="#" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">La manufactura</a>
+            <a href="#" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">Savoir-faire</a>
+            <a href="#" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">Boutiques</a>
+            <a href="#" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">Prensa</a>
+          </div>
+        </div>
+        <div>
+          <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#5e759a;margin-bottom:20px">Servicio</div>
+          <div style="display:flex;flex-direction:column;gap:13px">
+            <a href="#" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">Mantenimiento</a>
+            <a href="#" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">Garantía</a>
+            <a href="#" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">Autenticidad</a>
+            <a href="mailto:DirosWatchMarketing@gmail.com" style="font:400 14px/1 Inter,sans-serif;color:#9fb1cc;text-decoration:none;transition:color .2s" style-hover="color:#fff">Contacto</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding-top:30px;border-top:1px solid rgba(155,182,214,.1)">
+        <span style="font:400 12px/1 'Geist Mono',monospace;color:#5e759a">© 2026 Diro's Watchmaking</span>
+        <div style="display:flex;gap:26px">
+          <a href="#" style="font:400 12px/1 Inter,sans-serif;color:#5e759a;text-decoration:none;transition:color .2s" style-hover="color:#aebfd6">Privacidad</a>
+          <a href="#" style="font:400 12px/1 Inter,sans-serif;color:#5e759a;text-decoration:none;transition:color .2s" style-hover="color:#aebfd6">Términos</a>
+          <a href="#" style="font:400 12px/1 Inter,sans-serif;color:#5e759a;text-decoration:none;transition:color .2s" style-hover="color:#aebfd6">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CART OVERLAY + DRAWER -->
+  <div onClick="{{ closeCart }}" style="{{ overlayStyle }}"></div>
+  <aside style="{{ drawerStyle }}">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:26px 26px 22px;border-bottom:1px solid rgba(155,182,214,.12)">
+      <div>
+        <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.24em;text-transform:uppercase;color:#7d93b3">Tu selección</div>
+        <h3 style="margin:8px 0 0;font:500 26px/1 'EB Garamond',serif;color:#f4efe4">Carrito</h3>
+      </div>
+      <button onClick="{{ closeCart }}" style="display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(155,182,214,.18);border-radius:11px;background:rgba(255,255,255,.02);color:#cdd8e8;cursor:pointer;transition:all .25s" style-hover="background:rgba(155,182,214,.14);color:#fff">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"></line><line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"></line></svg>
+      </button>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:22px 26px;display:flex;flex-direction:column;gap:16px">
+      <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{ cart }}" as="item" hint-placeholder-count="2">
+          <div data-row style="display:flex;gap:16px;padding:16px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(155,182,214,.1)">
+            <div style="flex:0 0 70px;height:70px;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(155,182,214,.1) 0 7px,transparent 7px 14px);border:1px solid rgba(155,182,214,.16);display:grid;place-items:center;font:500 8px/1.3 'Geist Mono',monospace;color:#5e759a;text-align:center">render</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;gap:10px">
+                <h4 style="margin:0;font:500 18px/1.1 'EB Garamond',serif;color:#f4efe4">{{ item.name }}</h4>
+                <button data-id="{{ item.id }}" onClick="{{ remove }}" title="Quitar" style="border:none;background:transparent;color:#5e759a;cursor:pointer;padding:2px;transition:color .2s" style-hover="color:#e0867a">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"></line><line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"></line></svg>
+                </button>
+              </div>
+              <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;color:#7d93b3;margin-top:5px">Ref. {{ item.ref }}</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px">
+                <div style="display:flex;align-items:center;gap:2px;border:1px solid rgba(155,182,214,.2);border-radius:10px;overflow:hidden">
+                  <button data-id="{{ item.id }}" onClick="{{ dec }}" style="width:30px;height:30px;border:none;background:rgba(255,255,255,.03);color:#cdd8e8;cursor:pointer;font:500 16px/1 Inter,sans-serif;transition:background .2s" style-hover="background:rgba(155,182,214,.16)">−</button>
+                  <span style="min-width:30px;text-align:center;font:600 13px/1 'Geist Mono',monospace;color:#f4efe4">{{ item.qty }}</span>
+                  <button data-id="{{ item.id }}" onClick="{{ inc }}" style="width:30px;height:30px;border:none;background:rgba(255,255,255,.03);color:#cdd8e8;cursor:pointer;font:500 16px/1 Inter,sans-serif;transition:background .2s" style-hover="background:rgba(155,182,214,.16)">+</button>
+                </div>
+                <div style="font:500 16px/1 'EB Garamond',serif;color:#bcd0ea">{{ item.priceLabel }}</div>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="text-align:center;padding:60px 20px;color:#5e759a;font:400 14px/1.6 Inter,sans-serif">Tu carrito está vacío.<br>Las grandes decisiones toman tiempo.</div>
+      </sc-if>
+    </div>
+
+    <div style="padding:22px 26px 26px;border-top:1px solid rgba(155,182,214,.12);background:rgba(8,16,30,.6)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+        <span style="font:400 13px/1 Inter,sans-serif;color:#8fa1bd">Subtotal</span>
+        <span style="font:500 24px/1 'EB Garamond',serif;color:#f4efe4">{{ totalLabel }}</span>
+      </div>
+      <div style="font:400 11px/1.5 Inter,sans-serif;color:#5e759a;margin-bottom:18px">Impuestos y envío asegurado calculados al finalizar.</div>
+      <button onClick="{{ openCheckout }}" style="width:100%;display:flex;align-items:center;justify-content:center;gap:11px;padding:17px;border:none;border-radius:14px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;font:600 13px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .2s,box-shadow .3s" style-hover="transform:translateY(-2px);box-shadow:0 18px 44px rgba(95,132,176,.5),inset 0 1px 0 rgba(255,255,255,.7)" style-active="transform:translateY(1px) scale(.99)">Finalizar compra
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="19" y2="12" stroke-linecap="round"></line><polyline points="13 6 19 12 13 18" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- CHECKOUT MODAL -->
+  <div onClick="{{ closeCheckout }}" style="{{ coOverlayStyle }}"></div>
+  <div style="{{ coModalStyle }}">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:24px 28px;border-bottom:1px solid rgba(155,182,214,.12);position:sticky;top:0;background:rgba(11,21,38,.88);backdrop-filter:blur(16px);z-index:2">
+      <div>
+        <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.24em;text-transform:uppercase;color:#7d93b3">Compra segura · paso {{ stepLabel }} de 3</div>
+        <h3 style="margin:8px 0 0;font:500 26px/1 'EB Garamond',serif;color:#f4efe4">{{ coTitle }}</h3>
+      </div>
+      <button onClick="{{ closeCheckout }}" style="display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(155,182,214,.18);border-radius:11px;background:rgba(255,255,255,.02);color:#cdd8e8;cursor:pointer;transition:all .2s" style-hover="background:rgba(155,182,214,.14);color:#fff">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"></line><line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"></line></svg>
+      </button>
+    </div>
+
+    <sc-if value="{{ step1 }}" hint-placeholder-val="{{ true }}">
+      <form onSubmit="{{ noSubmit }}" style="padding:24px 28px 28px">
+        <div style="display:flex;gap:10px;margin-bottom:20px">
+          <button type="button" data-region="nacional" onClick="{{ setRegion }}" style="{{ regionNacStyle }}">Colombia</button>
+          <button type="button" data-region="internacional" onClick="{{ setRegion }}" style="{{ regionIntStyle }}">Internacional</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <label style="display:flex;flex-direction:column;gap:7px">
+            <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Nombre completo</span>
+            <input data-k="name" value="{{ co.name }}" onInput="{{ setCoField }}" placeholder="Nombre y apellido" style="width:100%;height:46px;padding:0 13px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:7px">
+            <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Correo</span>
+            <input data-k="email" type="email" value="{{ co.email }}" onInput="{{ setCoField }}" placeholder="tu@correo.com" style="width:100%;height:46px;padding:0 13px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:7px">
+            <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Teléfono / WhatsApp</span>
+            <input data-k="phone" value="{{ co.phone }}" onInput="{{ setCoField }}" placeholder="+57 300 000 0000" style="width:100%;height:46px;padding:0 13px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:7px">
+            <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">País</span>
+            <input data-k="country" value="{{ co.country }}" onInput="{{ setCoField }}" placeholder="País" style="width:100%;height:46px;padding:0 13px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:7px">
+            <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Ciudad</span>
+            <input data-k="city" value="{{ co.city }}" onInput="{{ setCoField }}" placeholder="Ciudad" style="width:100%;height:46px;padding:0 13px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:7px">
+            <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Dirección de entrega</span>
+            <input data-k="address" value="{{ co.address }}" onInput="{{ setCoField }}" placeholder="Calle, número, apto" style="width:100%;height:46px;padding:0 13px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)">
+          </label>
+          <label style="grid-column:span 2;display:flex;flex-direction:column;gap:7px">
+            <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Notas (opcional)</span>
+            <input data-k="notes" value="{{ co.notes }}" onInput="{{ setCoField }}" placeholder="Instrucciones de entrega, grabado, dedicatoria…" style="width:100%;height:46px;padding:0 13px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)">
+          </label>
+        </div>
+        <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font:500 12px/1.4 Inter,sans-serif;color:#e8a89e">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="13" stroke-linecap="round"></line><line x1="12" y1="16.5" x2="12" y2="16.5" stroke-linecap="round"></line></svg>
+            {{ coErr }}
+          </div>
+        </sc-if>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(155,182,214,.12)">
+          <div>
+            <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">{{ cartCountLabel }} pieza(s)</div>
+            <div style="margin-top:6px;font:500 22px/1 'EB Garamond',serif;color:#f4efe4">{{ totalLabel }}</div>
+            <sc-if value="{{ isIntl }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:4px;font:500 11px/1 'Geist Mono',monospace;color:#7d93b3">≈ {{ totalUsd }}</div>
+            </sc-if>
+          </div>
+          <button type="button" onClick="{{ toStep2 }}" style="display:flex;align-items:center;gap:10px;padding:16px 26px;border:none;border-radius:13px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;cursor:pointer;font:600 13px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .2s,box-shadow .3s" style-hover="transform:translateY(-2px);box-shadow:0 18px 42px rgba(95,132,176,.5),inset 0 1px 0 rgba(255,255,255,.7)" style-active="transform:translateY(1px) scale(.99)">
+            Continuar
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="19" y2="12" stroke-linecap="round"></line><polyline points="13 6 19 12 13 18" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+          </button>
+        </div>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{ step2 }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:24px 28px 28px">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <button type="button" data-method="gateway" onClick="{{ pickMethod }}" style="{{ methodGatewayStyle }}">
+            <div style="display:flex;align-items:center;gap:12px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#bcd0ea" stroke-width="1.7"><rect x="3" y="6" width="18" height="13" rx="2.5"></rect><line x1="3" y1="10.5" x2="21" y2="10.5"></line></svg>
+              <div>
+                <div style="font:500 15px/1.2 'EB Garamond',serif;color:#f4efe4">Pago en línea seguro</div>
+                <div style="margin-top:4px;font:500 9px/1.4 'Geist Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#7d93b3">Wompi · Tarjeta · PSE · Nequi · Bancolombia</div>
+              </div>
+            </div>
+          </button>
+          <button type="button" data-method="wa" onClick="{{ pickMethod }}" style="{{ methodWaStyle }}">
+            <div style="display:flex;align-items:center;gap:12px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="1.7"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.7 8.7 0 0 1-3.9-.9L3 20l1.2-5.4a8.1 8.1 0 0 1-1-4A8.4 8.4 0 0 1 11.7 2.4 8.4 8.4 0 0 1 21 11.5Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <div>
+                <div style="font:500 15px/1.2 'EB Garamond',serif;color:#f4efe4">Compra asistida por WhatsApp</div>
+                <div style="margin-top:4px;font:500 9px/1.4 'Geist Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#7d93b3">Asesor personal · transferencia · piezas de alto valor</div>
+              </div>
+            </div>
+          </button>
+        </div>
+        <sc-if value="{{ methodIsGateway }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:16px;padding:13px 15px;border-radius:12px;background:rgba(95,132,176,.1);border:1px solid rgba(155,182,214,.16);font:400 12px/1.6 Inter,sans-serif;color:#aebfd6">
+            Serás redirigido a la pasarela cifrada de Wompi (Bancolombia). Nunca vemos ni almacenamos los datos de tu tarjeta.
+            <sc-if value="{{ isIntl }}" hint-placeholder-val="{{ false }}"> Aceptamos tarjetas internacionales; el cargo se procesa en pesos colombianos.</sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font:500 12px/1.4 Inter,sans-serif;color:#e8a89e">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="13" stroke-linecap="round"></line><line x1="12" y1="16.5" x2="12" y2="16.5" stroke-linecap="round"></line></svg>
+            {{ coErr }}
+          </div>
+        </sc-if>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(155,182,214,.12)">
+          <button type="button" onClick="{{ backStep1 }}" style="padding:15px 22px;border:1px solid rgba(155,182,214,.28);border-radius:13px;background:rgba(255,255,255,.03);color:#dde6f2;cursor:pointer;font:600 13px/1 Inter,sans-serif;letter-spacing:.04em;transition:all .2s" style-hover="background:rgba(155,182,214,.14);border-color:rgba(155,182,214,.5)">Volver</button>
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="text-align:right">
+              <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Total</div>
+              <div style="margin-top:5px;font:500 20px/1 'EB Garamond',serif;color:#f4efe4">{{ totalLabel }}</div>
+            </div>
+            <sc-if value="{{ methodIsWa }}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{ payByWhatsapp }}" style="display:flex;align-items:center;gap:10px;padding:16px 24px;border:none;border-radius:13px;background:#25D366;color:#0a2a12;cursor:pointer;font:600 13px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 12px 30px rgba(37,211,102,.35);transition:transform .2s,box-shadow .3s" style-hover="transform:translateY(-2px);box-shadow:0 18px 42px rgba(37,211,102,.5)" style-active="transform:translateY(1px) scale(.99)">{{ waBtnLabel }}</button>
+            </sc-if>
+            <sc-if value="{{ methodIsGateway }}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{ payNow }}" style="display:flex;align-items:center;gap:10px;padding:16px 24px;border:none;border-radius:13px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;cursor:pointer;font:600 13px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .2s,box-shadow .3s" style-hover="transform:translateY(-2px);box-shadow:0 18px 42px rgba(95,132,176,.5),inset 0 1px 0 rgba(255,255,255,.7)" style-active="transform:translateY(1px) scale(.99)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"></path></svg>
+                {{ payBtnLabel }}
+              </button>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ step3 }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:36px 30px 32px;text-align:center">
+        <sc-if value="{{ statusOk }}" hint-placeholder-val="{{ false }}">
+          <div style="width:62px;height:62px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(37,211,102,.14);border:1px solid rgba(37,211,102,.4)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2.2"><polyline points="4 12 10 18 20 6" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+          </div>
+        </sc-if>
+        <sc-if value="{{ statusBad }}" hint-placeholder-val="{{ false }}">
+          <div style="width:62px;height:62px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(224,134,122,.12);border:1px solid rgba(224,134,122,.4)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e0867a" stroke-width="2"><line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"></line><line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"></line></svg>
+          </div>
+        </sc-if>
+        <div style="margin-top:18px;font:500 10px/1 'Geist Mono',monospace;letter-spacing:.24em;text-transform:uppercase;color:#7d93b3">Referencia de pedido</div>
+        <h3 style="margin:10px 0 0;font:500 30px/1 'EB Garamond',serif;color:#f4efe4">{{ orderId }}</h3>
+        <p style="margin:16px auto 0;max-width:380px;font:400 13px/1.7 Inter,sans-serif;color:#aebfd6">{{ statusLabel }}</p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:24px;flex-wrap:wrap">
+          <sc-if value="{{ canCheck }}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{ checkOrderStatus }}" style="padding:14px 22px;border:1px solid rgba(155,182,214,.3);border-radius:12px;background:rgba(255,255,255,.03);color:#dde6f2;cursor:pointer;font:600 12px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;transition:all .2s" style-hover="background:rgba(155,182,214,.14);border-color:rgba(155,182,214,.5)">Actualizar estado</button>
+          </sc-if>
+          <sc-if value="{{ isWa }}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{ sendGuideWhatsapp }}" style="display:flex;align-items:center;gap:9px;padding:14px 22px;border:none;border-radius:12px;background:#25D366;color:#0a2a12;cursor:pointer;font:600 12px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 10px 26px rgba(37,211,102,.35);transition:transform .2s" style-hover="transform:translateY(-2px)">Abrir WhatsApp</button>
+          </sc-if>
+          <button type="button" onClick="{{ finishCheckout }}" style="padding:14px 24px;border:none;border-radius:12px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;cursor:pointer;font:600 12px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .2s" style-hover="transform:translateY(-2px)">Seguir explorando</button>
+        </div>
+        <p style="margin:22px 0 0;font:400 11px/1.6 Inter,sans-serif;color:#5e759a">Guía de envío asegurado y seguimiento por WhatsApp y correo.</p>
+      </div>
+    </sc-if>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div onClick="{{ closeLogin }}" style="{{ loginOverlayStyle }}"></div>
+  <div style="{{ loginStyle }}">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:24px 26px;border-bottom:1px solid rgba(155,182,214,.12)">
+      <div>
+        <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.24em;text-transform:uppercase;color:#7d93b3">Acceso privado</div>
+        <h3 style="margin:8px 0 0;font:500 26px/1 'EB Garamond',serif;color:#f4efe4">Administrador</h3>
+      </div>
+      <button onClick="{{ closeLogin }}" style="display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(155,182,214,.18);border-radius:11px;background:rgba(255,255,255,.02);color:#cdd8e8;cursor:pointer;transition:all .2s" style-hover="background:rgba(155,182,214,.14);color:#fff">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"></line><line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"></line></svg>
+      </button>
+    </div>
+    <form onSubmit="{{ submitLogin }}" style="padding:26px">
+      <p style="margin:0 0 18px;font:400 13px/1.6 Inter,sans-serif;color:#8fa1bd">Introduce la clave para gestionar el inventario (subir y eliminar piezas). Los visitantes solo pueden explorar y comprar.</p>
+      <label style="display:flex;flex-direction:column;gap:8px">
+        <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Clave de administrador</span>
+        <input type="password" value="{{ loginPw }}" onInput="{{ onLoginPw }}" placeholder="••••••••" autoFocus style="width:100%;height:48px;padding:0 14px;border:1px solid rgba(155,182,214,.22);border-radius:12px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 15px/1 Inter,sans-serif;outline:none;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)">
+      </label>
+      <sc-if value="{{ loginErr }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:12px;display:flex;align-items:center;gap:8px;font:500 12px/1.4 Inter,sans-serif;color:#e8a89e">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="13" stroke-linecap="round"></line><line x1="12" y1="16.5" x2="12" y2="16.5" stroke-linecap="round"></line></svg>
+          {{ loginErrMsg }}
+        </div>
+      </sc-if>
+      <button type="submit" style="width:100%;margin-top:22px;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;border:none;border-radius:13px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;cursor:pointer;font:600 13px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .2s,box-shadow .3s" style-hover="transform:translateY(-2px);box-shadow:0 18px 42px rgba(95,132,176,.5),inset 0 1px 0 rgba(255,255,255,.7)" style-active="transform:translateY(1px) scale(.99)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"></path></svg>
+        Entrar como administrador
+      </button>
+    </form>
+  </div>
+
+  <!-- ADD PRODUCT MODAL -->
+  <div onClick="{{ closeModal }}" style="{{ modalOverlayStyle }}"></div>
+  <div style="{{ modalStyle }}">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:26px 30px;border-bottom:1px solid rgba(155,182,214,.12);position:sticky;top:0;background:rgba(11,21,38,.85);backdrop-filter:blur(16px);z-index:2">
+      <div>
+        <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.24em;text-transform:uppercase;color:#7d93b3">Inventario · nueva pieza</div>
+        <h3 style="margin:8px 0 0;font:500 28px/1 'EB Garamond',serif;color:#f4efe4">Subir artículo</h3>
+      </div>
+      <button onClick="{{ closeModal }}" style="display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(155,182,214,.18);border-radius:11px;background:rgba(255,255,255,.02);color:#cdd8e8;cursor:pointer;transition:all .2s" style-hover="background:rgba(155,182,214,.14);color:#fff">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"></line><line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"></line></svg>
+      </button>
+    </div>
+    <form onSubmit="{{ saveProduct }}" style="padding:28px 30px 30px;display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:start">
+      <div>
+        <div onClick="{{ pickFile }}" onDrop="{{ onDrop }}" onDragOver="{{ onDragOver }}" onDragLeave="{{ onDragLeave }}" style="{{ dropStyle }}">
+          <sc-if value="{{ formHasImg }}" hint-placeholder-val="{{ false }}">
+            <div style="width:100%;height:100%">{{ formImgEl }}</div>
+          </sc-if>
+          <sc-if value="{{ formNoImg }}" hint-placeholder-val="{{ true }}">
+            <div style="text-align:center;pointer-events:none;padding:20px">
+              <div style="display:grid;place-items:center;width:54px;height:54px;margin:0 auto 14px;border-radius:14px;background:rgba(95,132,176,.16);border:1px solid rgba(155,182,214,.25);color:#aebfd6">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.8"></circle><path d="m21 15-5-5L5 21" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </div>
+              <div style="font:500 13px/1.4 Inter,sans-serif;color:#cdd8e8">Arrastra una foto<br>o haz clic para subir</div>
+              <div style="font:400 11px/1 Inter,sans-serif;color:#5e759a;margin-top:8px">PNG · JPG — render del reloj</div>
+            </div>
+          </sc-if>
+        </div>
+        <input ref="{{ fileRef }}" type="file" accept="image/*" onChange="{{ onFile }}" style="display:none">
+        <sc-if value="{{ formHasImg }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ clearImg }}" style="width:100%;margin-top:10px;padding:10px;border:1px solid rgba(155,182,214,.18);border-radius:10px;background:rgba(255,255,255,.02);color:#9fb1cc;cursor:pointer;font:500 12px/1 Inter,sans-serif;transition:all .2s" style-hover="background:rgba(224,134,122,.14);color:#e8a89e">Quitar imagen</button>
+        </sc-if>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <label style="grid-column:span 2;display:flex;flex-direction:column;gap:7px">
+          <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Nombre de la pieza *</span>
+          <input data-field="name" value="{{ form.name }}" onInput="{{ onField }}" placeholder="Aérea Automático 39" style="width:100%;height:46px;padding:0 14px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:7px">
+          <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Referencia</span>
+          <input data-field="ref" value="{{ form.ref }}" onInput="{{ onField }}" placeholder="DW-A39" style="width:100%;height:46px;padding:0 14px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:7px">
+          <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Colección</span>
+          <select data-field="category" value="{{ form.category }}" onChange="{{ onField }}" style="width:100%;height:46px;padding:0 12px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;cursor:pointer">
+            <option value="Automáticos" style="color:#0c1a30">Automáticos</option>
+            <option value="Cronógrafos" style="color:#0c1a30">Cronógrafos</option>
+            <option value="Edición Limitada" style="color:#0c1a30">Edición Limitada</option>
+            <option value="Esqueleto" style="color:#0c1a30">Esqueleto</option>
+          </select>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:7px">
+          <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Precio (COP)</span>
+          <input data-field="price" value="{{ form.price }}" onInput="{{ onField }}" placeholder="55800000" inputmode="numeric" style="width:100%;height:46px;padding:0 14px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:7px">
+          <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Disponibilidad</span>
+          <select data-field="availability" value="{{ form.availability }}" onChange="{{ onField }}" style="width:100%;height:46px;padding:0 12px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1 Inter,sans-serif;outline:none;cursor:pointer">
+            <option value="Disponible" style="color:#0c1a30">Disponible</option>
+            <option value="Lista de espera" style="color:#0c1a30">Lista de espera</option>
+            <option value="Solo bajo pedido" style="color:#0c1a30">Solo bajo pedido</option>
+            <option value="Agotado" style="color:#0c1a30">Agotado</option>
+          </select>
+        </label>
+        <label style="grid-column:span 2;display:flex;flex-direction:column;gap:7px">
+          <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d93b3">Descripción</span>
+          <textarea data-field="desc" value="{{ form.desc }}" onInput="{{ onField }}" placeholder="Esfera guilloché azul medianoche, caja de acero pulido a espejo…" rows="3" style="width:100%;padding:12px 14px;border:1px solid rgba(155,182,214,.2);border-radius:11px;background:rgba(255,255,255,.03);color:#eef2f8;font:400 14px/1.5 Inter,sans-serif;outline:none;resize:vertical;transition:border-color .2s" style-focus="border-color:rgba(155,182,214,.55)"></textarea>
+        </label>
+        <sc-if value="{{ hasFormErr }}" hint-placeholder-val="{{ false }}">
+          <div style="grid-column:span 2;display:flex;align-items:center;gap:8px;font:500 12px/1.4 Inter,sans-serif;color:#e8a89e">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="13" stroke-linecap="round"></line><line x1="12" y1="16.5" x2="12" y2="16.5" stroke-linecap="round"></line></svg>
+            {{ formErr }}
+          </div>
+        </sc-if>
+        <div style="grid-column:span 2;display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:6px">
+          <button type="button" onClick="{{ closeModal }}" style="padding:15px 24px;border:1px solid rgba(155,182,214,.28);border-radius:13px;background:rgba(255,255,255,.03);color:#dde6f2;cursor:pointer;font:600 13px/1 Inter,sans-serif;letter-spacing:.04em;transition:all .2s" style-hover="background:rgba(155,182,214,.14);border-color:rgba(155,182,214,.5)">Cancelar</button>
+          <button type="submit" style="display:flex;align-items:center;gap:10px;padding:15px 28px;border:none;border-radius:13px;background:linear-gradient(180deg,#f7f2e7,#e6dcc6);color:#0c1a30;cursor:pointer;font:600 13px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .2s,box-shadow .3s" style-hover="transform:translateY(-2px);box-shadow:0 18px 42px rgba(95,132,176,.5),inset 0 1px 0 rgba(255,255,255,.7)" style-active="transform:translateY(1px) scale(.99)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 12 10 18 20 6" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+            Guardar en inventario
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+// ═══════════════ CONEXIÓN AL BACKEND ═══════════════
+// Pega aquí la URL del backend desplegado (Railway/Render), SIN barra final.
+//   Ejemplo:  const API = 'https://diros-backend.up.railway.app';
+// Con API = '' el sitio funciona en MODO DEMO: inventario local, pagos simulados.
+const API = '';
+
+class Component extends DCLogic {
+  heroRef = React.createRef();
+  watchRef = React.createRef();
+  glowRef = React.createRef();
+  fileRef = React.createRef();
+  // ⚠ Clave SOLO para el MODO DEMO (API vacío). Con backend conectado se ignora:
+  // la clave real vive cifrada en el servidor. Cámbiala si publicas el demo.
+  ADMIN_PW = 'LoyaltyDirosMarketing26122026';
+  WA = '573204220108';
+  EMAIL = 'DirosWatchMarketing@gmail.com';
+  CATS = ['Automáticos', 'Cronógrafos', 'Edición Limitada', 'Esqueleto'];
+  SEED = [
+    { id:'p1', name:'Aérea Automático 39', ref:'DW-A39', category:'Automáticos', price:55800000, diameter:'39 mm', movement:'Calibre DM-7 · Automático', water:'100 m', availability:'Disponible', limited:0, desc:'Esfera guilloché azul medianoche, caja de acero pulido a espejo.', img:null },
+    { id:'p2', name:'Marée Cronógrafo', ref:'DW-MC7', category:'Cronógrafos', price:85050000, diameter:'41 mm', movement:'Calibre DM-Chrono', water:'100 m', availability:'Disponible', limited:0, desc:'Cronógrafo de tres contadores con pulsadores de bombeo.', img:null },
+    { id:'p3', name:'Nocturne 36', ref:'DW-N36', category:'Automáticos', price:41400000, diameter:'36 mm', movement:'Calibre DM-5 · Automático', water:'50 m', availability:'Disponible', limited:0, desc:'La pieza más fina de la Casa. Discreción absoluta.', img:null },
+    { id:'p4', name:'Squelette Or Blanc', ref:'DW-SQ1', category:'Esqueleto', price:141750000, diameter:'40 mm', movement:'Calibre DM-Skel esqueletado', water:'30 m', availability:'Solo 18 piezas', limited:18, desc:'Arquitectura del movimiento a la vista, oro blanco 18k.', img:null },
+    { id:'p5', name:'Méridien GMT', ref:'DW-GMT', category:'Automáticos', price:66600000, diameter:'42 mm', movement:'Calibre DM-GMT segundo huso', water:'100 m', availability:'Disponible', limited:0, desc:'Segundo huso horario para el viajero permanente.', img:null },
+    { id:'p6', name:'Régate Chronographe', ref:'DW-RC4', category:'Cronógrafos', price:100800000, diameter:'43 mm', movement:'Calibre DM-Chrono regata', water:'200 m', availability:'Lista de espera', limited:0, desc:'Cuenta atrás de regata en disco central.', img:null },
+    { id:'p7', name:'Abysse Diver', ref:'DW-AB2', category:'Automáticos', price:75150000, diameter:'44 mm', movement:'Calibre DM-9 · Automático', water:'300 m', availability:'Disponible', limited:0, desc:'Bisel unidireccional cerámico, hermeticidad de buceo.', img:null },
+    { id:'p8', name:'Éclat Squelette', ref:'DW-EC8', category:'Esqueleto', price:125550000, diameter:'39 mm', movement:'Calibre DM-Skel grabado a mano', water:'30 m', availability:'Solo 25 piezas', limited:25, desc:'Puentes biselados y grabados a mano, serie numerada.', img:null },
+  ];
+  state = {
+    view: 'landing',
+    isAdmin: false,
+    loginOpen: false,
+    loginPw: '',
+    loginErr: false,
+    cartOpen: false,
+    checkoutOpen: false,
+    checkoutStep: 1,
+    co: { name: '', email: '', phone: '', country: 'Colombia', city: '', address: '', notes: '' },
+    region: 'nacional',
+    method: '',
+    coErr: '',
+    payStatus: '',
+    busy: false,
+    formErr: '',
+    loginErrMsg: '',
+    orderId: '',
+    modalOpen: false,
+    drag: false,
+    cart: [],
+    products: [],
+    detailId: null,
+    detailRot: 0,
+    dragging: false,
+    filters: { q:'', cats:[], maxPrice:150000000, sort:'featured' },
+    form: this.blankForm(),
+  };
+
+  componentDidMount() {
+    if (API) {
+      // Inventario desde el servidor (fuente única de verdad)
+      this.api('/api/products')
+        .then(list => this.setState({ products: list }))
+        .catch(() => this.setState({ products: this.SEED }));
+      // Restaurar sesión de administrador si el token sigue vigente
+      if (this.token()) {
+        this.api('/api/auth/me')
+          .then(() => this.setState({ isAdmin: true }))
+          .catch(() => this.setToken(''));
+      }
+      // Retorno del pago de Wompi: llega ?id=TRANSACCION en la URL
+      try {
+        const q = new URLSearchParams(window.location.search);
+        const txid = q.get('id');
+        if (txid) {
+          try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+          this.api('/api/payments/verify?id=' + encodeURIComponent(txid))
+            .then(r => this.setState({ checkoutOpen: true, checkoutStep: 3, orderId: r.reference, payStatus: r.status, method: 'gateway', cart: [] }))
+            .catch(() => {});
+        }
+      } catch (e) {}
+    } else {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('diros_products_v2') || 'null'); } catch (e) {}
+      let admin = false;
+      try { admin = localStorage.getItem('diros_admin') === '1'; } catch (e) {}
+      this.setState({ products: (saved && saved.length) ? saved : this.SEED, isAdmin: admin });
+    }
+    // Force-mute and play all videos so autoplay is never blocked.
+    this._playVideos = () => {
+      document.querySelectorAll('video').forEach(v => {
+        v.muted = true; v.defaultMuted = true; v.volume = 0;
+        const p = v.play(); if (p && p.catch) p.catch(() => {});
+      });
+    };
+    this._playVideos();
+    setTimeout(this._playVideos, 400);
+    setTimeout(this._playVideos, 1200);
+    const hero = this.heroRef.current;
+    if (!hero) return;
+    this._mm = (e) => {
+      const r = hero.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      if (this.watchRef.current) this.watchRef.current.style.transform = `translate3d(${x * 22}px, ${y * 22}px, 0)`;
+      if (this.glowRef.current) this.glowRef.current.style.transform = `translate3d(${x * 46}px, ${y * 46}px, 0)`;
+    };
+    hero.addEventListener('mousemove', this._mm);
+    // Fallback: ensure entrance-animated content is never left invisible
+    // (CSS animations are throttled when the iframe is backgrounded).
+    this._revealT = setTimeout(() => {
+      hero.querySelectorAll('[data-reveal]').forEach(el => { el.style.animation = 'none'; el.style.opacity = '1'; el.style.transform = 'none'; });
+    }, 1500);
+  }
+  componentWillUnmount() {
+    const hero = this.heroRef.current;
+    if (hero && this._mm) hero.removeEventListener('mousemove', this._mm);
+    if (this._revealT) clearTimeout(this._revealT);
+  }
+
+  fmt(n) { return '$' + n.toLocaleString('es-CO') + ' COP'; }
+
+  blankForm() {
+    return { name:'', ref:'', category:'Automáticos', price:'', diameter:'', movement:'', water:'', availability:'Disponible', limited:'', desc:'', img:null };
+  }
+  persist(products) {
+    try {
+      localStorage.setItem('diros_products_v2', JSON.stringify(products));
+    } catch (e) {
+      try { localStorage.setItem('diros_products_v2', JSON.stringify(products.map(p => ({ ...p, img: null })))); } catch (e2) {}
+    }
+  }
+
+  // ── Cliente del backend ──────────────────────────────────────────────
+  token() { try { return localStorage.getItem('diros_token') || ''; } catch (e) { return this._tok || ''; } }
+  setToken(t) { this._tok = t || ''; try { t ? localStorage.setItem('diros_token', t) : localStorage.removeItem('diros_token'); } catch (e) {} }
+  api = async (path, opts = {}) => {
+    const headers = { 'Content-Type': 'application/json' };
+    const t = this.token();
+    if (t) headers['Authorization'] = 'Bearer ' + t;
+    const res = await fetch(API + path, { ...opts, headers });
+    let data = null; try { data = await res.json(); } catch (e) {}
+    if (!res.ok) { const err = new Error((data && data.error) || ('Error ' + res.status)); err.status = res.status; throw err; }
+    return data;
+  };
+  // Imágenes del servidor llegan como /uploads/…: se les antepone la URL del API
+  imgSrc(img) { return img && !/^(data:|https?:)/.test(img) ? API + img : img; }
+  sessionExpired = () => { this.setToken(''); this.setState({ isAdmin: false, modalOpen: false, busy: false, formErr: '' }); this.openLogin(); };
+
+  go = (view) => () => { this.setState({ view }); try { window.scrollTo(0, 0); } catch (e) {} if (this._playVideos) { setTimeout(this._playVideos, 60); setTimeout(this._playVideos, 500); } };
+
+  scrollTo = (id) => { const el = document.getElementById(id); if (el) { const r = el.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - 70, behavior: 'smooth' }); } };
+  goCasa = () => { if (this.state.view !== 'landing') this.setState({ view: 'landing' }, () => setTimeout(() => this.scrollTo('la-casa'), 90)); else this.scrollTo('la-casa'); };
+  goServicio = () => { if (this.state.view !== 'landing') this.setState({ view: 'landing' }, () => setTimeout(() => this.scrollTo('site-footer'), 90)); else this.scrollTo('site-footer'); };
+
+  openLogin = () => this.setState({ loginOpen: true, loginPw: '', loginErr: false });
+  closeLogin = () => this.setState({ loginOpen: false });
+  onLoginPw = (e) => { const v = e.currentTarget.value; this.setState({ loginPw: v, loginErr: false }); };
+  submitLogin = (e) => {
+    e.preventDefault();
+    if (API) {
+      if (this.state.busy) return;
+      this.setState({ busy: true, loginErr: false, loginErrMsg: '' });
+      this.api('/api/auth/login', { method: 'POST', body: JSON.stringify({ password: this.state.loginPw }) })
+        .then(r => { this.setToken(r.token); this.setState({ isAdmin: true, loginOpen: false, loginPw: '', loginErr: false, busy: false }); })
+        .catch(err => this.setState({ loginErr: true, loginErrMsg: err.message, busy: false }));
+      return;
+    }
+    if (this.state.loginPw === this.ADMIN_PW) {
+      try { localStorage.setItem('diros_admin', '1'); } catch (er) {}
+      this.setState({ isAdmin: true, loginOpen: false, loginPw: '', loginErr: false });
+    } else {
+      this.setState({ loginErr: true });
+    }
+  };
+  logout = () => {
+    if (API && this.token()) { this.api('/api/auth/logout', { method: 'POST' }).catch(() => {}); this.setToken(''); }
+    try { localStorage.removeItem('diros_admin'); } catch (er) {}
+    this.setState({ isAdmin: false, modalOpen: false });
+  };
+
+  navCatalog = (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ view: 'catalog' }); try { window.scrollTo(0, 0); } catch (er) {} };
+  goCatalogCat = (e) => { if (e && e.preventDefault) e.preventDefault(); const c = e.currentTarget.dataset.cat; this.setState(s => ({ view: 'catalog', filters: { ...s.filters, cats: c ? [c] : [], q: '' } })); try { window.scrollTo(0, 0); } catch (er) {} };
+
+  openModal = () => { if (!this.state.isAdmin) { this.openLogin(); return; } this.setState({ modalOpen: true, form: this.blankForm() }); };
+  closeModal = () => this.setState({ modalOpen: false });
+
+  onField = (e) => { const f = e.currentTarget.dataset.field; const v = e.currentTarget.value; this.setState(s => ({ form: { ...s.form, [f]: v } })); };
+
+  pickFile = () => { if (this.fileRef.current) this.fileRef.current.click(); };
+  onFile = (e) => { const file = e.currentTarget.files && e.currentTarget.files[0]; this.readImg(file); };
+  onDrop = (e) => { e.preventDefault(); this.setState({ drag: false }); const file = e.dataTransfer.files && e.dataTransfer.files[0]; this.readImg(file); };
+  onDragOver = (e) => { e.preventDefault(); if (!this.state.drag) this.setState({ drag: true }); };
+  onDragLeave = (e) => { e.preventDefault(); this.setState({ drag: false }); };
+  readImg = (file) => {
+    if (!file || !/^image\//.test(file.type)) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const MAX = 1000;
+          let { width: w, height: h } = img;
+          if (w > MAX || h > MAX) { const k = Math.min(MAX / w, MAX / h); w = Math.round(w * k); h = Math.round(h * k); }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          const out = c.toDataURL('image/jpeg', 0.82);
+          this.setState(s => ({ form: { ...s.form, img: out } }));
+        } catch (err) {
+          this.setState(s => ({ form: { ...s.form, img: r.result } }));
+        }
+      };
+      img.onerror = () => this.setState(s => ({ form: { ...s.form, img: r.result } }));
+      img.src = r.result;
+    };
+    r.readAsDataURL(file); };
+  clearImg = () => this.setState(s => ({ form: { ...s.form, img: null } }));
+
+  saveProduct = (e) => {
+    e.preventDefault();
+    const f = this.state.form;
+    if (!f.name.trim()) { this.setState({ formErr: 'La pieza necesita un nombre.' }); return; }
+    if (API) {
+      if (this.state.busy) return;
+      this.setState({ busy: true, formErr: '' });
+      this.api('/api/products', { method: 'POST', body: JSON.stringify({ ...f, limited: parseInt(f.limited) || 0 }) })
+        .then(p => this.setState(s => ({ products: [p, ...s.products], modalOpen: false, busy: false, formErr: '', form: this.blankForm() })))
+        .catch(err => { if (err.status === 401) { this.sessionExpired(); } else { this.setState({ busy: false, formErr: err.message }); } });
+      return;
+    }
+    const limited = parseInt(f.limited) || 0;
+    const prod = {
+      id: 'u' + Date.now(),
+      name: f.name.trim(),
+      ref: f.ref.trim() || 'DW-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+      category: f.category,
+      price: parseInt((f.price + '').replace(/[^0-9]/g, '')) || 0,
+      diameter: (f.diameter || '').trim(),
+      movement: (f.movement || '').trim(),
+      water: (f.water || '').trim(),
+      availability: limited > 0 ? ('Solo ' + limited + ' piezas') : (f.availability || 'Disponible'),
+      limited,
+      desc: f.desc.trim(),
+      img: f.img,
+    };
+    const products = [prod, ...this.state.products];
+    this.setState({ products, modalOpen: false });
+    this.persist(products);
+  };
+  deleteProduct = (e) => {
+    e.stopPropagation();
+    if (!this.state.isAdmin) return;
+    const id = e.currentTarget.dataset.id;
+    if (API) {
+      this.api('/api/products/' + encodeURIComponent(id), { method: 'DELETE' })
+        .then(() => this.setState(s => ({ products: s.products.filter(p => p.id !== id) })))
+        .catch(err => { if (err.status === 401) this.sessionExpired(); });
+      return;
+    }
+    const products = this.state.products.filter(p => p.id !== id); this.setState({ products }); this.persist(products);
+  };
+
+  setQ = (e) => { const v = e.currentTarget.value; this.setState(s => ({ filters: { ...s.filters, q: v } })); };
+  goSearch = (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ view: 'catalog' }); try { window.scrollTo(0, 0); } catch (er) {} setTimeout(() => { const el = document.getElementById('catalog-search'); if (el) el.focus(); }, 120); };
+  toggleCat = (e) => { const c = e.currentTarget.dataset.cat; this.setState(s => { const has = s.filters.cats.includes(c); const cats = has ? s.filters.cats.filter(x => x !== c) : [...s.filters.cats, c]; return { filters: { ...s.filters, cats } }; }); };
+  setMaxPrice = (e) => { const v = parseInt(e.currentTarget.value); this.setState(s => ({ filters: { ...s.filters, maxPrice: v } })); };
+  setSort = (e) => { const v = e.currentTarget.value; this.setState(s => ({ filters: { ...s.filters, sort: v } })); };
+  resetFilters = () => this.setState({ filters: { q:'', cats:[], maxPrice:150000000, sort:'featured' } });
+
+  openDetailFromCard = (e) => { if (e && e.preventDefault) e.preventDefault(); const id = e.currentTarget.dataset.id; if (!this.state.products.some(p => p.id === id)) { this.setState({ view: 'catalog' }); try { window.scrollTo(0, 0); } catch (er) {} return; } this.setState({ view: 'detail', detailId: id, detailRot: 0 }); try { window.scrollTo(0, 0); } catch (er) {} };
+  backCatalog = () => { this.setState({ view: 'catalog' }); try { window.scrollTo(0, 0); } catch (er) {} };
+  spin = (e) => { if (e.buttons !== 1) return; e.preventDefault(); this.setState(s => ({ detailRot: s.detailRot + e.movementX, dragging: true })); };
+  spinEnd = () => { if (this.state.dragging) this.setState({ dragging: false }); };
+  setRot = (e) => { this.setState({ detailRot: parseInt(e.currentTarget.value) }); };
+
+  addToCartProduct = (e) => {
+    e.stopPropagation();
+    const id = e.currentTarget.dataset.id;
+    const p = this.state.products.find(x => x.id === id); if (!p) return;
+    this.setState(s => {
+      const ex = s.cart.find(it => it.ref === p.ref);
+      let cart;
+      if (ex) cart = s.cart.map(it => it.ref === p.ref ? { ...it, qty: it.qty + 1 } : it);
+      else cart = [...s.cart, { id: 'c' + Date.now(), pid: p.id, name: p.name, ref: p.ref, price: p.price, qty: 1, img: p.img }];
+      return { cart, cartOpen: true };
+    });
+  };
+
+  onTilt = (e) => {
+    const c = e.currentTarget;
+    const r = c.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    c.style.transform = `perspective(1000px) rotateY(${px * 9}deg) rotateX(${-py * 9}deg) translateY(-8px)`;
+    const sh = c.querySelector('[data-sheen]');
+    if (sh) {
+      sh.style.opacity = '1';
+      sh.style.background = `radial-gradient(420px circle at ${(px + 0.5) * 100}% ${(py + 0.5) * 100}%, rgba(155,182,214,0.22), transparent 60%)`;
+    }
+  };
+  onTiltLeave = (e) => {
+    const c = e.currentTarget;
+    c.style.transform = '';
+    const sh = c.querySelector('[data-sheen]');
+    if (sh) sh.style.opacity = '0';
+  };
+
+  openCart = () => this.setState({ cartOpen: true });
+  closeCart = () => this.setState({ cartOpen: false });
+  noSubmit = (e) => { e.preventDefault(); };
+
+  USD_RATE = 3950; // COP por USD (referencial)
+  usd = (cop) => '$' + Math.round(cop / this.USD_RATE).toLocaleString('en-US') + ' USD';
+
+  openCheckout = () => { if (!this.state.cart.length) return; this.setState({ checkoutOpen: true, checkoutStep: 1, coErr: '' }); };
+  closeCheckout = () => this.setState({ checkoutOpen: false });
+  setRegion = (e) => { const r = e.currentTarget.dataset.region; this.setState({ region: r, method: '', co: { ...this.state.co, country: r === 'nacional' ? 'Colombia' : '' } }); };
+  setCoField = (e) => { const k = e.currentTarget.dataset.k; const v = e.currentTarget.value; this.setState(s => ({ co: { ...s.co, [k]: v }, coErr: '' })); };
+  pickMethod = (e) => this.setState({ method: e.currentTarget.dataset.method, coErr: '' });
+
+  toStep2 = () => {
+    const { name, email, phone, address, city, country } = this.state.co;
+    if (!name.trim() || !email.trim() || !phone.trim() || !address.trim() || !city.trim() || !country.trim()) { this.setState({ coErr: 'Completa todos los datos de envío.' }); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { this.setState({ coErr: 'Correo electrónico inválido.' }); return; }
+    this.setState({ checkoutStep: 2, coErr: '' });
+  };
+  backStep1 = () => this.setState({ checkoutStep: 1, coErr: '' });
+
+  orderSummary = () => {
+    const st = this.state;
+    const lines = st.cart.map(it => '• ' + it.name + ' (Ref. ' + it.ref + ') x' + it.qty + ' — ' + this.fmt(it.price * it.qty)).join('\n');
+    const total = st.cart.reduce((a, it) => a + it.price * it.qty, 0);
+    const c = st.co;
+    return 'PEDIDO ' + st.orderId + '\n\n' + lines + '\n\nSubtotal: ' + this.fmt(total) + (st.region === 'internacional' ? ' (' + this.usd(total) + ')' : '') +
+      '\n\nCliente: ' + c.name + '\nCorreo: ' + c.email + '\nTel: ' + c.phone + '\nEnvío: ' + c.address + ', ' + c.city + ', ' + c.country +
+      (c.notes ? '\nNotas: ' + c.notes : '') + '\nPago: ' + (this.methodLabels[st.method] || st.method || 'Por definir');
+  };
+  methodLabels = { card: 'Tarjeta crédito/débito', pse: 'PSE — débito bancario', nequi: 'Nequi', bancolombia: 'Bancolombia', addi: 'Addi — a cuotas', paypal: 'PayPal', wire: 'Transferencia internacional', wa: 'Asesor por WhatsApp' };
+
+  waLink = () => 'https://wa.me/' + this.WA + '?text=' + encodeURIComponent('Hola Diro\'s Watchmaking, quiero completar mi compra.\n\n' + this.orderSummary());
+
+  orderItems = () => this.state.cart.map(it => ({ id: it.pid || it.id, qty: it.qty }));
+  payNow = () => {
+    if (this.state.method !== 'gateway') { this.setState({ coErr: 'Elige cómo quieres pagar.' }); return; }
+    if (API) {
+      if (this.state.busy) return;
+      this.setState({ busy: true, coErr: '' });
+      this.api('/api/orders', { method: 'POST', body: JSON.stringify({ items: this.orderItems(), customer: this.state.co, region: this.state.region, method: 'gateway' }) })
+        .then(r => {
+          if (r.checkoutUrl) { try { window.open(r.checkoutUrl, '_blank', 'noopener'); } catch (e) {} }
+          this.setState({ busy: false, orderId: r.reference, payStatus: r.checkoutUrl ? 'PENDING' : 'REGISTRADO', checkoutStep: 3, coErr: '', cart: [] });
+        })
+        .catch(err => this.setState({ busy: false, coErr: err.message || 'No se pudo crear el pedido.' }));
+      return;
+    }
+    const oid = 'DW-' + Date.now().toString().slice(-7);
+    this.setState({ orderId: oid, payStatus: 'DEMO', checkoutStep: 3, coErr: '', cart: [] });
+  };
+  payByWhatsapp = () => {
+    const openWa = () => { try { window.open(this.waLink(), '_blank', 'noopener'); } catch (e) {} };
+    if (API) {
+      if (this.state.busy) return;
+      this.setState({ busy: true, coErr: '' });
+      this.api('/api/orders', { method: 'POST', body: JSON.stringify({ items: this.orderItems(), customer: this.state.co, region: this.state.region, method: 'whatsapp' }) })
+        .then(r => this.setState({ busy: false, orderId: r.reference, method: 'wa', payStatus: 'WHATSAPP', checkoutStep: 3, coErr: '' }, openWa))
+        .catch(err => this.setState({ busy: false, coErr: err.message }));
+      return;
+    }
+    const oid = 'DW-' + Date.now().toString().slice(-7);
+    this.setState({ orderId: oid, method: 'wa', payStatus: 'WHATSAPP', checkoutStep: 3, coErr: '' }, openWa);
+  };
+  checkOrderStatus = () => {
+    if (!API || !this.state.orderId) return;
+    this.api('/api/orders/' + encodeURIComponent(this.state.orderId))
+      .then(r => this.setState({ payStatus: r.status }))
+      .catch(() => {});
+  };
+  statusLabels = {
+    PENDING: 'Pago en proceso · complétalo en la pestaña segura de Wompi y actualiza el estado',
+    APPROVED: 'Pago aprobado · gracias por tu confianza',
+    DECLINED: 'Pago rechazado por tu entidad · puedes intentarlo de nuevo',
+    VOIDED: 'Pago anulado',
+    ERROR: 'Hubo un error en la pasarela · inténtalo nuevamente',
+    WHATSAPP: 'Pedido enviado · tu asesor continúa la compra por WhatsApp',
+    REGISTRADO: 'Pedido registrado · la pasarela está en activación, te contactaremos para el pago',
+    DEMO: 'Pedido de demostración · sin cargo real',
+  };
+  pillStyle(active) { return { flex: 1, padding: '13px 14px', borderRadius: '12px', cursor: 'pointer', textAlign: 'center', border: '1px solid ' + (active ? 'rgba(155,182,214,0.55)' : 'rgba(155,182,214,0.16)'), background: active ? 'rgba(95,132,176,0.24)' : 'rgba(255,255,255,0.02)', color: active ? '#f4efe4' : '#aebfd6', font: '600 12px/1 Inter,sans-serif', letterSpacing: '.05em', textTransform: 'uppercase', transition: 'all .2s' }; }
+  methodStyle(active) { return { width: '100%', textAlign: 'left', padding: '16px 18px', borderRadius: '14px', cursor: 'pointer', border: '1px solid ' + (active ? 'rgba(155,182,214,0.55)' : 'rgba(155,182,214,0.16)'), background: active ? 'rgba(95,132,176,0.2)' : 'rgba(255,255,255,0.02)', transition: 'all .2s' }; }
+  sendGuideWhatsapp = () => { window.open(this.waLink(), '_blank', 'noopener'); };
+  finishCheckout = () => this.setState({ checkoutOpen: false, checkoutStep: 1, cart: this.state.method === 'wa' ? [] : this.state.cart, method: '', payStatus: '', coErr: '' });
+
+  inc = (e) => { const id = e.currentTarget.dataset.id; this.setState(s => ({ cart: s.cart.map(it => it.id === id ? { ...it, qty: it.qty + 1 } : it) })); };
+  dec = (e) => { const id = e.currentTarget.dataset.id; this.setState(s => ({ cart: s.cart.map(it => it.id === id ? { ...it, qty: Math.max(1, it.qty - 1) } : it) })); };
+  remove = (e) => { const id = e.currentTarget.dataset.id; this.setState(s => ({ cart: s.cart.filter(it => it.id !== id) })); };
+
+  renderVals() {
+    const cart = this.state.cart.map(it => ({ ...it, priceLabel: this.fmt(it.price * it.qty) }));
+    const count = this.state.cart.reduce((a, it) => a + it.qty, 0);
+    const total = this.state.cart.reduce((a, it) => a + it.price * it.qty, 0);
+    const open = this.state.cartOpen;
+    const st = this.state;
+    const F = st.filters;
+    let list = st.products.filter(p => {
+      if (F.q) { const q = F.q.toLowerCase(); if (!(p.name.toLowerCase().includes(q) || p.ref.toLowerCase().includes(q))) return false; }
+      if (F.cats.length && !F.cats.includes(p.category)) return false;
+      if (p.price > F.maxPrice) return false;
+      return true;
+    });
+    if (F.sort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
+    else if (F.sort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
+    else if (F.sort === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    const products = list.map(p => ({ ...p, priceLabel: this.fmt(p.price), hasImg: !!p.img, noImg: !p.img,
+      imgEl: p.img ? React.createElement('img', { src: this.imgSrc(p.img), alt: p.name, style: { width:'160px', height:'160px', borderRadius:'50%', objectFit:'cover', border:'1px solid rgba(155,182,214,.25)', boxShadow:'0 16px 36px rgba(0,0,0,.45)' } }) : null,
+      isLimited: p.limited > 0, catLabel: p.category }));
+    const catCounts = this.CATS.map(c => {
+      const active = F.cats.includes(c);
+      return { name: c, count: st.products.filter(p => p.category === c).length, active,
+        pill: { display:'flex', justifyContent:'space-between', alignItems:'center', width:'100%', padding:'11px 14px', borderRadius:'11px', cursor:'pointer', border:'1px solid ' + (active ? 'rgba(155,182,214,0.5)' : 'rgba(155,182,214,0.14)'), background: active ? 'rgba(95,132,176,0.22)' : 'rgba(255,255,255,0.02)', color: active ? '#f4efe4' : '#aebfd6', font:'500 13px/1 Inter,sans-serif', transition:'all .2s' } };
+    });
+    const dp = st.products.find(p => p.id === st.detailId);
+    const detail = dp ? { ...dp, priceLabel: this.fmt(dp.price), isLimited: dp.limited > 0, hasImg: !!dp.img, noImg: !dp.img, catLabel: dp.category,
+      hasMovement: !!(dp.movement && String(dp.movement).trim()), hasDiameter: !!(dp.diameter && String(dp.diameter).trim()), hasWater: !!(dp.water && String(dp.water).trim()),
+      imgElLarge: dp.img ? React.createElement('img', { src: this.imgSrc(dp.img), alt: dp.name, style: { width:'340px', height:'340px', objectFit:'cover', borderRadius:'24px', boxShadow:'0 30px 70px rgba(0,0,0,.5)' } }) : null } : null;
+    return {
+      heroRef: this.heroRef, watchRef: this.watchRef, glowRef: this.glowRef,
+      onTilt: this.onTilt, onTiltLeave: this.onTiltLeave,
+      openCart: this.openCart, closeCart: this.closeCart, noSubmit: this.noSubmit,
+      openCheckout: this.openCheckout, closeCheckout: this.closeCheckout,
+      setRegion: this.setRegion, setCoField: this.setCoField, pickMethod: this.pickMethod,
+      toStep2: this.toStep2, backStep1: this.backStep1, payNow: this.payNow, payByWhatsapp: this.payByWhatsapp, sendGuideWhatsapp: this.sendGuideWhatsapp, finishCheckout: this.finishCheckout,
+      co: st.co, coErr: st.coErr, hasErr: !!st.coErr, orderId: st.orderId,
+      region: st.region, isNacional: st.region === 'nacional', isIntl: st.region === 'internacional',
+      method: st.method, hasMethod: !!st.method,
+      methodLabel: this.methodLabels[st.method] || '',
+      step1: st.checkoutStep === 1, step2: st.checkoutStep === 2, step3: st.checkoutStep === 3,
+      totalUsd: this.usd(total),
+      isWa: st.method === 'wa',
+      apiMode: !!API, demoMode: !API,
+      busy: st.busy,
+      payBtnLabel: st.busy ? 'Creando pedido…' : 'Pagar de forma segura',
+      waBtnLabel: st.busy ? 'Creando pedido…' : 'Continuar por WhatsApp',
+      formErr: st.formErr, hasFormErr: !!st.formErr,
+      loginErrMsg: st.loginErrMsg || 'Clave incorrecta. Inténtalo de nuevo.',
+      coTitle: st.checkoutStep === 1 ? 'Datos de entrega' : st.checkoutStep === 2 ? 'Método de pago' : 'Confirmación',
+      stepLabel: String(st.checkoutStep),
+      methodIsGateway: st.method === 'gateway', methodIsWa: st.method === 'wa',
+      payStatus: st.payStatus,
+      statusLabel: this.statusLabels[st.payStatus] || '',
+      statusOk: st.payStatus === 'APPROVED',
+      statusBad: st.payStatus === 'DECLINED' || st.payStatus === 'ERROR' || st.payStatus === 'VOIDED',
+      canCheck: !!API && st.method === 'gateway' && !!st.orderId && st.payStatus === 'PENDING',
+      checkOrderStatus: this.checkOrderStatus,
+      regionNacStyle: this.pillStyle(st.region === 'nacional'),
+      regionIntStyle: this.pillStyle(st.region === 'internacional'),
+      methodGatewayStyle: this.methodStyle(st.method === 'gateway'),
+      methodWaStyle: this.methodStyle(st.method === 'wa'),
+      coOverlayStyle: { position:'fixed', inset:0, background:'rgba(4,9,18,0.68)', backdropFilter:'blur(5px)', WebkitBackdropFilter:'blur(5px)', opacity: st.checkoutOpen ? 1 : 0, pointerEvents: st.checkoutOpen ? 'auto' : 'none', transition:'opacity .35s ease', zIndex:240 },
+      coModalStyle: { position:'fixed', top:'50%', left:'50%', transform: st.checkoutOpen ? 'translate(-50%,-50%) scale(1)' : 'translate(-50%,-47%) scale(0.97)', width:'560px', maxWidth:'94vw', maxHeight:'90vh', overflow:'auto', background:'linear-gradient(168deg, rgba(16,30,52,0.98), rgba(9,18,34,0.99))', backdropFilter:'blur(30px)', WebkitBackdropFilter:'blur(30px)', border:'1px solid rgba(155,182,214,0.2)', borderRadius:'24px', boxShadow:'0 60px 140px rgba(0,0,0,0.65)', opacity: st.checkoutOpen ? 1 : 0, pointerEvents: st.checkoutOpen ? 'auto' : 'none', transition:'all .42s cubic-bezier(.22,1,.36,1)', zIndex:250 },
+      cart,
+      cartCountLabel: String(count),
+      totalLabel: this.fmt(total),
+      hasItems: cart.length > 0,
+      isEmpty: cart.length === 0,
+      drawerStyle: {
+        position: 'fixed', top: 0, right: 0, height: '100%', width: '420px', maxWidth: '92vw',
+        background: 'linear-gradient(180deg, rgba(10,20,36,0.94), rgba(8,16,30,0.97))',
+        backdropFilter: 'blur(26px)', WebkitBackdropFilter: 'blur(26px)',
+        borderLeft: '1px solid rgba(155,182,214,0.16)', boxShadow: '-30px 0 90px rgba(0,0,0,0.55)',
+        transform: open ? 'translateX(0)' : 'translateX(104%)',
+        transition: 'transform .5s cubic-bezier(.22,1,.36,1)', zIndex: 120,
+        display: 'flex', flexDirection: 'column',
+      },
+      overlayStyle: {
+        position: 'fixed', inset: 0, background: 'rgba(4,9,18,0.55)',
+        backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)',
+        opacity: open ? 1 : 0, pointerEvents: open ? 'auto' : 'none',
+        transition: 'opacity .4s ease', zIndex: 110,
+      },
+      view: st.view, isCatalog: st.view === 'catalog', isLanding: st.view === 'landing',
+      goCatalog: this.go('catalog'), goHome: this.go('landing'), goCasa: this.goCasa, goServicio: this.goServicio,
+      landingWrap: { display: st.view === 'landing' ? 'block' : 'none' },
+      catalogWrap: { display: st.view === 'catalog' ? 'block' : 'none' },
+      detailWrap: { display: st.view === 'detail' ? 'block' : 'none' },
+      isDetail: st.view === 'detail', hasDetail: !!detail, detail,
+      detailRot: st.detailRot, detailRotStyle: { transform: 'rotate(' + st.detailRot + 'deg)', transition: st.dragging ? 'none' : 'transform .25s ease' },
+      openDetailFromCard: this.openDetailFromCard, backCatalog: this.backCatalog, spin: this.spin, spinEnd: this.spinEnd, setRot: this.setRot,
+      products, productCount: products.length, totalInventory: st.products.length,
+      hasResults: products.length > 0, noResults: products.length === 0,
+      catCounts, q: F.q, maxPrice: F.maxPrice, maxPriceLabel: this.fmt(F.maxPrice), sort: F.sort,
+      setQ: this.setQ, goSearch: this.goSearch, toggleCat: this.toggleCat, setMaxPrice: this.setMaxPrice, setSort: this.setSort, resetFilters: this.resetFilters,
+      addToCartProduct: this.addToCartProduct, deleteProduct: this.deleteProduct,
+      openModal: this.openModal, closeModal: this.closeModal,
+      isAdmin: st.isAdmin, notAdmin: !st.isAdmin,
+      openLogin: this.openLogin, closeLogin: this.closeLogin, onLoginPw: this.onLoginPw, submitLogin: this.submitLogin, logout: this.logout,
+      loginPw: st.loginPw, loginErr: st.loginErr,
+      navCatalog: this.navCatalog, goCatalogCat: this.goCatalogCat,
+      loginOverlayStyle: { position:'fixed', inset:0, background:'rgba(4,9,18,0.6)', backdropFilter:'blur(4px)', WebkitBackdropFilter:'blur(4px)', opacity: st.loginOpen ? 1 : 0, pointerEvents: st.loginOpen ? 'auto' : 'none', transition:'opacity .35s ease', zIndex:220 },
+      loginStyle: { position:'fixed', top:'50%', left:'50%', transform: st.loginOpen ? 'translate(-50%,-50%) scale(1)' : 'translate(-50%,-47%) scale(0.96)', width:'420px', maxWidth:'92vw', background:'linear-gradient(165deg, rgba(16,30,52,0.97), rgba(9,18,34,0.98))', backdropFilter:'blur(28px)', WebkitBackdropFilter:'blur(28px)', border:'1px solid rgba(155,182,214,0.2)', borderRadius:'22px', boxShadow:'0 50px 120px rgba(0,0,0,0.6)', opacity: st.loginOpen ? 1 : 0, pointerEvents: st.loginOpen ? 'auto' : 'none', transition:'all .4s cubic-bezier(.22,1,.36,1)', zIndex:230 },
+      form: st.form, onField: this.onField, saveProduct: this.saveProduct,
+      formHasImg: !!st.form.img, formNoImg: !st.form.img,
+      formImgEl: st.form.img ? React.createElement('img', { src: st.form.img, alt: 'vista previa', style: { width:'100%', height:'100%', objectFit:'cover', borderRadius:'15px' } }) : null,
+      pickFile: this.pickFile, onFile: this.onFile, onDrop: this.onDrop, onDragOver: this.onDragOver, onDragLeave: this.onDragLeave, clearImg: this.clearImg, fileRef: this.fileRef,
+      dropStyle: { position:'relative', height:'300px', borderRadius:'16px', border:'1.5px dashed ' + (st.drag ? 'rgba(155,182,214,0.6)' : 'rgba(155,182,214,0.25)'), background: st.drag ? 'rgba(95,132,176,0.16)' : 'rgba(255,255,255,0.02)', display:'grid', placeItems:'center', cursor:'pointer', overflow:'hidden', transition:'all .2s' },
+      modalOverlayStyle: { position:'fixed', inset:0, background:'rgba(4,9,18,0.6)', backdropFilter:'blur(4px)', WebkitBackdropFilter:'blur(4px)', opacity: st.modalOpen ? 1 : 0, pointerEvents: st.modalOpen ? 'auto' : 'none', transition:'opacity .35s ease', zIndex:200 },
+      modalStyle: { position:'fixed', top:'50%', left:'50%', transform: st.modalOpen ? 'translate(-50%,-50%) scale(1)' : 'translate(-50%,-47%) scale(0.96)', width:'880px', maxWidth:'94vw', maxHeight:'90vh', overflowY:'auto', background:'linear-gradient(165deg, rgba(16,30,52,0.97), rgba(9,18,34,0.98))', backdropFilter:'blur(28px)', WebkitBackdropFilter:'blur(28px)', border:'1px solid rgba(155,182,214,0.2)', borderRadius:'24px', boxShadow:'0 50px 120px rgba(0,0,0,0.6)', opacity: st.modalOpen ? 1 : 0, pointerEvents: st.modalOpen ? 'auto' : 'none', transition:'all .4s cubic-bezier(.22,1,.36,1)', zIndex:210 },
+    };
+  }
+}
+</script>
+</body>
+</html>
